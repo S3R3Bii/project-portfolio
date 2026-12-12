@@ -14,11 +14,16 @@ stopifnot(!anyDuplicated(base$id), setequal(base$id, visits$id),
           all(base$status %in% 0:2), all(base$futime > 0))
 # Repeated visits answer a different question from baseline survival.
 long <- lmer(log2(bili) ~ years * arm + (1 + years | id), data = visits)
-if (isSingular(long)) warning("Review the random slope specification")
+stopifnot(!isSingular(long), is.null(long@optinfo$conv$lme4$messages), long@optinfo$conv$opt == 0)
 cox <- coxph(Surv(futime, status == 2) ~ log2(bili) + age + arm, data = base, x = TRUE)
 print(summary(long))
 print(summary(cox))
-print(cox.zph(cox))
+ph <- cox.zph(cox)
+stopifnot(nobs(long) == nrow(visits), cox$n == nrow(base),
+          cox$nevent == sum(base$status == 2), all(is.finite(coef(cox))),
+          all(is.finite(ph$table)))
+write.csv(ph$table, "diagnostics.csv")
+print(ph)
 write.csv(as.data.frame(coef(summary(long))), "mixed-effects.csv")
 write.csv(as.data.frame(summary(cox)$conf.int), "hazard-ratios.csv")
 counts <- as.data.frame(table(visits$id))
@@ -32,4 +37,4 @@ chart <- ggplot(totals, aes(group,people)) +
   labs(title = "Who contributes repeated measurements?", x = NULL, y = "Participants") +
   theme_minimal(base_size = 16)
 ggsave("visit-coverage.png", chart, width = 8, height = 4, dpi = 160)
-writeLines(capture.output(sessionInfo()), "session.txt")
+writeLines(gsub("/[^ ]+/", "", capture.output(sessionInfo())), "session.txt")
