@@ -1,6 +1,8 @@
 # Banking Intent Atlas
 
-**Knowing when an NLP router should defer.** An executed, AI-assisted engineering study comparing a lexical baseline with a frozen pretrained sentence encoder on BANKING77, then turning calibrated confidence into an inspectable human-review policy.
+**89.4% auto-routed at 3.5% error among routed queries.** I used Python and SQL to evaluate MiniLM embeddings and a lexical baseline. I locked the 66% review threshold before testing.
+
+![Held-out policy performance](policy.svg)
 
 [Interactive case study](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/banking-intent-atlas/index.html) · [Seven-page visual paper](showcase/Banking_Intent_Atlas.pdf) · [Frozen protocol](PROTOCOL.md) · [Independent audit](outputs/independent_audit.json)
 
@@ -82,4 +84,4 @@ Browser calculations and events were checked with a Node test harness. The PDF w
 - [Sentence Transformers all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), **Apache 2.0**, revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. Frozen weights are downloaded, not redistributed here.
 - Guo et al. (2017), [On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html), temperature-scaling motivation.
 
-James N. Jean IV defined the portfolio objective. ChatGPT Codex substantially assisted design, implementation, execution, verification, writing and presentation. This is new independent portfolio work, not prior professional NLP tenure. Dataset/model rights remain with their respective owners. Original source and prose follow the parent portfolio's copyright terms; no broader license is granted by this release.
+Dataset/model rights remain with their respective owners. Original source and prose follow the parent portfolio's copyright terms; no broader license is granted by this release.

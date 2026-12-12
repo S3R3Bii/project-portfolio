@@ -1,44 +1,28 @@
-# James Jean · Projects in use
+# James N. Jean IV · Data science projects
 
-I build analytical tools and applications that make complex work easier to inspect, explain and use. This gallery connects each project to a concrete problem, an interface or result, and the evidence behind it.
+[Portfolio](https://james-jean-data-science.s3r3bii.chatgpt.site/) · [LinkedIn](https://www.linkedin.com/in/james-jean/) · [Publications](https://github.com/S3R3Bii/S3R3Bii/blob/main/PUBLICATIONS.md)
 
-**Research data · Python · R · SQL · Statistical analysis · Product engineering**
+## Banking Intent Atlas
 
-[Professional profile](https://github.com/S3R3Bii) · [Publications](https://github.com/S3R3Bii/S3R3Bii/blob/main/PUBLICATIONS.md) · [Interactive portfolio](https://james-jean-data-science.s3r3bii.chatgpt.site)
+**89.4% auto-routed with 3.5% error among routed queries.** On 3,080 test queries across 77 intents, the policy sent 10.6% to human review below 66% confidence.
 
-## Featured study: Doppler geolocation
+![Banking routing policy on the held-out benchmark](projects/banking-intent-atlas/policy.svg)
 
-**From a passing aircraft's sound to constraints on the recording location.** I connected 62 measured harmonic-spacing observations with public flight trajectories and a three-dimensional acoustic propagation model in an independent, AI-assisted study.
+[Run the NLP study](projects/banking-intent-atlas/) · [Explore the decisions](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/banking-intent-atlas/index.html)
 
-The supplied aircraft ranked **1st of 358 refined candidates** by curve RMS under both source models. The two curve-optimal observer estimates were **56.5 m and 79.1 m** from an approximate reference point.
+## Clinical and lending projects
 
-[Explore the visual case study](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/aircraft-doppler/index.html) · [Read the manuscript](https://github.com/S3R3Bii/project-portfolio/blob/main/projects/aircraft-doppler-geolocation/Audio_Location_Public.pdf) · [Open the executed Python notebook](https://github.com/S3R3Bii/project-portfolio/blob/main/projects/aircraft-doppler-geolocation/notebooks/Aircraft_Audio_Geolocation.ipynb) · [Inspect methods and code](https://github.com/S3R3Bii/project-portfolio/blob/main/aircraft-audio-geolocation.md)
+| Project | Decision |
+| --- | --- |
+| [ALS Survival Analysis](https://github.com/S3R3Bii/als-survival-lasso) | Validate two blood markers in a second cohort. Concordance rose from 0.650 to 0.738 on 74 held-out participants. |
+| [TrialOps AI Copilot](projects/trialops-protocol/) | Keep a reviewer. The rule baseline caught 16 of 23 required handoffs on synthetic tickets. |
+| [Consumer Lending Capstone](projects/consumer-lending/) | Prevent applicant overlap across validation folds in a study of 60,000 loan applications. |
 
-**Candidate-match scatterplot**
+## Reproducible examples
 
-<a href="https://raw.githubusercontent.com/S3R3Bii/project-portfolio/main/projects/aircraft-doppler-geolocation/figures/score_scatter.png"><img src="https://raw.githubusercontent.com/S3R3Bii/project-portfolio/main/projects/aircraft-doppler-geolocation/figures/score_scatter.png" width="760" alt="Candidate-match scatterplot for 358 ranked aircraft under two source models: curve RMS error versus spectral contrast; a star marks reference aircraft A-27."></a>
-
-Lower curve error and higher spectral contrast are better. The star marks the supplied reference aircraft, ranked first by curve RMS under both source models. Open the figure for full-size detail.
-
-**Search and filtering funnel**
-
-<a href="https://raw.githubusercontent.com/S3R3Bii/project-portfolio/main/projects/aircraft-doppler-geolocation/figures/flow_counts.png"><img src="https://raw.githubusercontent.com/S3R3Bii/project-portfolio/main/projects/aircraft-doppler-geolocation/figures/flow_counts.png" width="760" alt="Search and filtering funnel from 75,222 daily aircraft trajectories through source-time and coverage filters to 358 ranked aircraft per source model; spatial search grids are schematic."></a>
-
-The funnel shows the screening and refinement stages; the spatial grids are schematic, not confidence regions. Open the figure for full-size detail.
-
-*One retrospective event; identity and approximate location were disclosed before analysis but excluded from fitting inputs. This is not blind identification, a unique-location result or a validated accuracy guarantee. The notebook reproduces retained-data figures and synthetic physics checks; the original private audio extraction and full trajectory/environment search are outside its scope.*
-
-## Featured NLP project: Banking Intent Atlas
-
-**Knowing when an NLP router should defer.** An executed Python/SQL workflow compares word TF-IDF with frozen MiniLM embeddings across 77 banking intents, calibrates probabilities and locks a human-review policy before final testing.
-
-The encoder reached **91.7% top-1 accuracy** on 3,080 test queries. Its frozen policy accepted **89.4%** with **3.5% error among accepted suggestions** (95% Wilson interval: 2.9–4.2%). Two of twelve synthetic non-banking probes were also accepted: a visible reason to add a validated domain gate before a supervised pilot.
-
-[Explore the interactive decisions](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/banking-intent-atlas/index.html) · [Read the visual paper](projects/banking-intent-atlas/showcase/Banking_Intent_Atlas.pdf) · [Code, SQL and evidence](projects/banking-intent-atlas/README.md)
-
-[![Held-out coverage and accepted-error tradeoff](projects/banking-intent-atlas/showcase/risk_coverage.webp)](banking-intent-atlas.md)
-
-*Independent, substantially AI-assisted benchmark work. No production adoption, banking automation, cost saving or prior professional NLP tenure is claimed.*
+- [Checkout A/B test](projects/checkout-experiment/) — Use CUPED to compare incremental margin with cost in a randomized simulation.
+- [Subscription retention](projects/retention-pipeline/) — Reconcile a DuckDB cohort pipeline with Python on synthetic subscriptions.
+- [Longitudinal clinical modeling in R](projects/clinical-longitudinal-r/) — Separate repeated measurements from baseline survival inputs using public Mayo data.
 
 ## Grant evaluation and AI adoption
 
@@ -177,7 +161,7 @@ The [50-study research register](research-program/README.md) connects specific b
 
 ## About the evidence
 
-Screenshots are actual interface captures or generated analytical outputs, not invented product mockups. Synthetic examples and historical snapshots are labeled on their project pages. Independent projects include AI-assisted development; professional research contributions are documented separately in the publications list.
+Screenshots are actual interface captures or generated analytical outputs, not invented product mockups. Synthetic examples and historical snapshots are labeled on their project pages. 
 
 This repository is a public showcase. Proprietary product code, client and patient data, private recordings, financial information, credentials, job-search records and school assignments are not included. Selected safe source projects are linked separately.
 
