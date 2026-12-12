@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" font-family="Arial,sans-serif">
+<rect width="960" height="340" fill="#0a2337" rx="16"/><g fill="#fff" font-size="23">
+<text x="40" y="55" font-weight="bold" font-size="32">Ship · CUPED lower bound $0.35 vs $0.20 cost</text>
+<text x="40" y="96" fill="#bdd5de">Synthetic checkout test · margin per user · 95% confidence intervals</text>
+<path d="M356.08517554287147 136v148" stroke="#ffb777" stroke-width="3" stroke-dasharray="5 4"/>
+<text x="356.08517554287147" y="316" text-anchor="middle" fill="#ffb777">Cost</text><text x="40" y="178">Raw</text><path d="M438.50966448771067 170 H794.6382748190427" stroke="#a3bdce" stroke-width="7"/><circle cx="616.5739696533767" cy="170" r="13" fill="#a3bdce"/><text x="865" y="178">$0.77</text><text x="40" y="260">CUPED</text><path d="M422.23475213360547 252 H677.7072139996558" stroke="#77eee0" stroke-width="7"/><circle cx="549.9709830666307" cy="252" r="13" fill="#77eee0"/><text x="865" y="260">$0.63</text></g></svg>
