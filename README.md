@@ -40,15 +40,17 @@ The encoder reached **91.7% top-1 accuracy** on 3,080 test queries. Its frozen p
 
 *Independent, substantially AI-assisted benchmark work. No production adoption, banking automation, cost saving or prior professional NLP tenure is claimed.*
 
-## Parcel loading and last-mile delivery
+## Parcel loading and fleet planning
 
-**Where should the scanner send the next box?** An initial 400-route test favored placing each parcel at the front of its lane over hand-sorting by zone. In a separate replay of 831 routes, grouping same-stop boxes before loading reduced simulated retrieval obstructions by **18.2%** with the same shelf space and scan order. A two-lane exercise makes the recommendation testable with a stopwatch and a wrong-pick log.
+**Which trucks should each station run?** I checked parcel dimensions against three proposed shelf layouts and chose vehicle counts for 17 stations. On 1,231 later routes, a mixed fleet cost **8.4% less in simulation** than letting each station pick a single truck type. The plan still sent 220 whole routes to contractors. Get a local quote for that work before committing to vehicles.
 
-[Read the four-page report](https://github.com/S3R3Bii/parcel-load-planner/blob/main/parcel-loading-report.pdf) · [Follow the executed Python notebook](https://github.com/S3R3Bii/parcel-load-planner/blob/main/parcel_loading.ipynb) · [Inspect the public data, assumptions and results](https://github.com/S3R3Bii/parcel-load-planner)
+[Read the eight-page report](https://github.com/S3R3Bii/parcel-load-planner/blob/main/parcel-loading-report.pdf) · [Follow the executed Python notebook](https://github.com/S3R3Bii/parcel-load-planner/blob/main/parcel_loading.ipynb) · [Compare stations](https://github.com/S3R3Bii/parcel-load-planner/blob/main/results/fleet_by_station.csv)
 
-<a href="https://github.com/S3R3Bii/parcel-load-planner"><img src="https://raw.githubusercontent.com/S3R3Bii/parcel-load-planner/main/figures/scanner-example.png" width="760" alt="Exchanging the lane assignments for P4 and P6 brings the two boxes for destination D1 together at the front of lane B."></a>
+<a href="https://github.com/S3R3Bii/parcel-load-planner"><img src="https://raw.githubusercontent.com/S3R3Bii/parcel-load-planner/main/figures/vehicle-fit.png" width="760" alt="Three proposed vehicle interiors, with shelves flanking a center aisle. The 14-foot and 20-foot step vans fit 1,794 and 5,010 complete manifests respectively out of 6,112."></a>
 
-*Independent, AI-assisted analysis of historical Amazon routes. Loading time and error rates still require a physical trial.*
+Grouping same-stop boxes reduced simulated obstructions by **5.9%** on 674 routes that fit the modeled 20-foot truck. [Try the scanner exercise](https://github.com/S3R3Bii/parcel-load-planner/blob/main/figures/scanner-example.png)
+
+*Independent, AI-assisted analysis of historical Amazon routes. Racks, weights, access rules and prices are hypothetical. Handling time and picking errors need a physical trial.*
 
 ## Grant evaluation and AI adoption
 
