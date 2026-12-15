@@ -40,6 +40,16 @@ The encoder reached **91.7% top-1 accuracy** on 3,080 test queries. Its frozen p
 
 *Independent, substantially AI-assisted benchmark work. No production adoption, banking automation, cost saving or prior professional NLP tenure is claimed.*
 
+## Parcel loading and last-mile delivery
+
+**Where should the scanner send the next box?** An initial 400-route test favored placing each parcel at the front of its lane over hand-sorting by zone. In a separate replay of 831 routes, grouping same-stop boxes before loading reduced simulated retrieval obstructions by **18.2%** with the same shelf space and scan order. A two-lane exercise makes the recommendation testable with a stopwatch and a wrong-pick log.
+
+[Read the four-page report](https://github.com/S3R3Bii/parcel-load-planner/blob/main/parcel-loading-report.pdf) · [Follow the executed Python notebook](https://github.com/S3R3Bii/parcel-load-planner/blob/main/parcel_loading.ipynb) · [Inspect the public data, assumptions and results](https://github.com/S3R3Bii/parcel-load-planner)
+
+<a href="https://github.com/S3R3Bii/parcel-load-planner"><img src="https://raw.githubusercontent.com/S3R3Bii/parcel-load-planner/main/figures/scanner-example.png" width="760" alt="Exchanging the lane assignments for P4 and P6 brings the two boxes for destination D1 together at the front of lane B."></a>
+
+*Independent, AI-assisted analysis of historical Amazon routes. Loading time and error rates still require a physical trial.*
+
 ## Grant evaluation and AI adoption
 
 - **Pricing a vaccination incentive.** In a Rajasthan trial, adding an incentive to reliable camps raised completion by 20.8 percentage points. A grant officer can enter a local bid and see the coverage gain needed to justify the extra spending. [Grant analysis and bid calculator](https://github.com/S3R3Bii/immunization-incentive-budget)
