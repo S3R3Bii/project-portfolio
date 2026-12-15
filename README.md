@@ -40,22 +40,22 @@ The encoder reached **91.7% top-1 accuracy** on 3,080 test queries. Its frozen p
 
 *Independent, substantially AI-assisted benchmark work. No production adoption, banking automation, cost saving or prior professional NLP tenure is claimed.*
 
+## Grant evaluation and AI adoption
+
+- **Pricing a vaccination incentive.** In a Rajasthan trial, adding an incentive to reliable camps raised completion by 20.8 percentage points. A grant officer can enter a local bid and see the coverage gain needed to justify the extra spending. [Grant analysis and bid calculator](https://github.com/S3R3Bii/immunization-incentive-budget)
+- **Comparing AI adoption across survey years.** EU enterprise AI use rose 6.47 points under the published questionnaires. A survey redesign complicates the comparison. This study quantifies the possible change for six comparable technologies and identifies the missing survey tabulation. [Survey analysis and reproducible bounds](https://github.com/S3R3Bii/ai-survey-comparability)
+
 ## Parcel loading and fleet planning
 
-**Which trucks should each station run?** I checked parcel dimensions against three proposed shelf layouts and chose vehicle counts for 17 stations. On 1,231 later routes, a mixed fleet cost **8.4% less in simulation** than letting each station pick a single truck type. The plan still sent 220 whole routes to contractors. Get a local quote for that work before committing to vehicles.
+**Which trucks should each station run?** On 1,231 later routes, a mixed fleet cost **8.4% less in simulation** than letting each station pick a single vehicle type. For the sampled workload at 17 stations, the model selected **237 vehicles**. That includes 127 step vans with 14-foot bodies, 109 with 20-foot bodies and one Ford Transit. Contractors still handled 220 whole routes and 1,060 parcels from other routes. Raising the assumed full-route price from $310 to $465 increased the fleet to 281 vehicles. Get a local quote before committing to leases.
 
 [Read the eight-page report](https://github.com/S3R3Bii/parcel-load-planner/blob/main/parcel-loading-report.pdf) · [Follow the executed Python notebook](https://github.com/S3R3Bii/parcel-load-planner/blob/main/parcel_loading.ipynb) · [Compare stations](https://github.com/S3R3Bii/parcel-load-planner/blob/main/results/fleet_by_station.csv)
 
 <a href="https://github.com/S3R3Bii/parcel-load-planner"><img src="https://raw.githubusercontent.com/S3R3Bii/parcel-load-planner/main/figures/vehicle-fit.png" width="760" alt="Three proposed vehicle interiors, with shelves flanking a center aisle. The 14-foot and 20-foot step vans fit 1,794 and 5,010 complete manifests respectively out of 6,112."></a>
 
-Grouping same-stop boxes reduced simulated obstructions by **5.9%** on 674 routes that fit the modeled 20-foot truck. [Try the scanner exercise](https://github.com/S3R3Bii/parcel-load-planner/blob/main/figures/scanner-example.png)
+**Why check shelf dimensions?** On 3,942 of 6,112 historical routes, the measured parcels fit within the 14-foot truck’s total cargo volume but the proposed shelves left at least one box out. Grouping same-stop boxes reduced simulated obstructions by **5.9%** on 674 routes that fit the modeled 20-foot truck. [Try the scanner exercise](https://github.com/S3R3Bii/parcel-load-planner/blob/main/figures/scanner-example.png)
 
 *Independent, AI-assisted analysis of historical Amazon routes. Racks, weights, access rules and prices are hypothetical. Handling time and picking errors need a physical trial.*
-
-## Grant evaluation and AI adoption
-
-- **Pricing a vaccination incentive.** In a Rajasthan trial, adding an incentive to reliable camps raised completion by 20.8 percentage points. A grant officer can enter a local bid and see the coverage gain needed to justify the extra spending. [Grant analysis and bid calculator](https://github.com/S3R3Bii/immunization-incentive-budget)
-- **Comparing AI adoption across survey years.** EU enterprise AI use rose 6.47 points under the published questionnaires. A survey redesign complicates the comparison. This study quantifies the possible change for six comparable technologies and identifies the missing survey tabulation. [Survey analysis and reproducible bounds](https://github.com/S3R3Bii/ai-survey-comparability)
 
 ## Research directed at demanding data roles
 
