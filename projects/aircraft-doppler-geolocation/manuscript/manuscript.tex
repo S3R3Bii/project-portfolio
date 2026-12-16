@@ -3,10 +3,9 @@
 \usepackage{lmodern,microtype,amsmath,amssymb,graphicx,geometry,booktabs,array,xcolor,caption,hyperref,float}
 \geometry{letterpaper,margin=0.78in,headheight=14pt}
 \definecolor{ink}{HTML}{252C30}\definecolor{accent}{HTML}{A84B32}
-\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=ink,pdftitle={Inferring a recording location from aircraft sound},pdfauthor={James N. Jean IV}}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=ink,citecolor=accent,pdftitle={Can one flyover identify an aircraft and locate the recorder?},pdfauthor={James N. Jean IV}}
 \captionsetup{font=small,labelfont=bf,labelsep=period}
 \setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\setlength{\emergencystretch}{2em}
-\newcommand{\target}{ A-27}
 \newcommand{\fig}[3]{%
 \begin{figure}[H]\centering
 \IfFileExists{figures/#1.pdf}{\includegraphics[width=\linewidth,height=#2,keepaspectratio]{figures/#1.pdf}}{%
@@ -17,35 +16,49 @@
 \newcommand{\nextsection}[1]{\clearpage\section{#1}}
 \begin{document}
 \begin{center}
-{\LARGE\bfseries Inferring a recording location\\[3pt] from aircraft sound}\par
-\vspace{7pt}
-{\large Doppler measurements, flight-path comparison, and observer geometry}\par
-\vspace{7pt}
-{\large James N. Jean IV}\par
-\vspace{7pt}
-{\small Public research manuscript: anonymized measured evidence}
+{\LARGE\bfseries Can one flyover identify an aircraft\\[3pt] and locate the recorder?}\par
+\vspace{3pt}
+{\large James N. Jean IV}
 \end{center}
-\begin{abstract}
-A passing aircraft leaves a changing harmonic pattern that can constrain a recording location. We analyze two clips of one flyover, preserving their 15.160\,s gap and comparing measured Doppler structure with public aircraft trajectories. Capture timestamps establish the recording window. A search of the full archive at that window used neither an aircraft-identity filter nor an observer-location prior. Among 358 refined candidates ranked under each source model, the supplied aircraft ranks first by curve RMS with constant pitch and bounded pitch drift. Its corresponding location estimates are 56.5\,m and 79.1\,m from the recorder's approximate reference; spectral-contrast alternatives differ. These results support corrected-time model agreement, not a retrospective blind success: aircraft identity and reference location had already been disclosed, the reference accuracy is unknown, and nearby alternative solutions remain. 
-\end{abstract}
-\fig{measured_curve}{2.55in}{Measured common harmonic spacing on the preserved elapsed-time axis. The blank interval is unrecorded, not observed silence. The spacing convention is not a verified engine fundamental.}
-\section{Question and experimental scope}
-The forward problem predicts the received pitch from an aircraft trajectory and a listener position. The inverse problem searches for trajectories and positions consistent with the measured curve. This manuscript follows that progression from audio to geometry, candidate comparison and location. The corrected search was conducted after disclosures, but its code did not receive the disclosed aircraft identity or recording coordinates as search inputs. That procedural separation does not make the experiment newly blind.
 
-\nextsection{Extracting a curve without inventing the gap}
-The clips contain one flyover, not two independent acoustic events. The first lasts 69.840\,s; the second lasts 75.465\,s and begins 85.000\,s after the first start. The resulting gap is 15.160\,s and the complete elapsed span is 160.465\,s. Approximately one-second gap perturbations were tested as timestamp-quantization sensitivity, not as an independently established accuracy bound. The absent interval cannot be used as evidence of silence.
+\textbf{Use the recording to shortlist flight paths for review.} The aircraft named by the participant ranked first of 358 by pitch-curve fit under both source models. A second scoring rule placed it second and fifth. The analyst already knew both the aircraft and the approximate recorder position before the corrected search, although the fitting code received neither.
 
-\fig{measurement_logic}{3.35in}{Measurement logic: the left-hand $4f$ and $8f$ curves illustrate harmonic assignments reconstructed from the measured common spacing; they are not independently extracted band traces. The arithmetic example is schematic. The right-hand 62 points are measured common-spacing observations. Raw audio and original spectral pixels are withheld from the public edition.}
+\section{What the recording supports}
+Two clips captured one aircraft pass. The spacing between related tones changed as the source moved relative to the microphone. Given a flight path, a listener position and a recording time, a model predicts that change. Working backward means finding the combinations that best explain the measured pattern.
 
-Sixty-two reviewed time blocks describe the shared frequency trend. If a ridge is assigned harmonic index $h$, its frequency $f_h$ contributes to the common-spacing measurement $y=f_h/h$. This makes different ridges comparable, but it does not make their errors independent: harmonics observed in the same audio share source modulation, interference and labeling uncertainty.
+\fig{measured_curve}{2.4in}{Spacing between related tones, in hertz, across elapsed recording time. The interruption marks missing audio. Treating it as silence would add evidence the recorder never captured.}
 
-A second objective uses the spectrogram directly rather than only the traced blocks. Seventy non-overlapping 2.048\,s frames provide frequency-local contrast along predicted harmonic curves. These are two ways to score the same recording, not independent validation datasets. Persistent tones, overlapping sources and a chosen harmonic labeling can all affect the result. Accordingly, neither a good curve fit nor a bright predicted ridge is assigned an identity probability.
+\textbf{Two different questions.} A rank compares aircraft. A distance compares a fitted microphone position with the participant's approximate reference. Each row below follows the supplied aircraft, anonymized as A-27, including when another aircraft leads.
 
-\subsection*{Could the sound be recorded indoors?}
-Low-frequency aircraft sound can reach indoors. The FAA-funded PARTNER study reports greater outdoor-to-indoor transmission at low than high frequencies~\cite{partner}; FAA guidance addresses sound insulation of buildings exposed to aircraft noise~\cite{insulation}. Buildings, windows, room resonances, microphones and noise affect recoverable harmonics. Audible rumble alone is insufficient: the method needs a stable, attributable Doppler ridge. The PARTNER work largely concerns airport/runway noise, not indoor geolocation, and indoor Doppler recovery has not been validated in this study. Paired, synchronized indoor/outdoor recordings should test ridge preservation before extending the method.
+\begin{center}\small
+\begin{tabular}{@{}llrr@{}}\toprule
+Source pitch & Score used & A-27 rank & Distance to reference\\\midrule
+Constant & Curve error & 1/358 & 56.5\,m\\
+Up to 3\% drift & Curve error & 1/358 & 79.1\,m\\
+Constant & Spectral contrast & 2/358 & 167.6\,m\\
+Up to 3\% drift & Spectral contrast & 5/358 & 158.6\,m\\\bottomrule
+\end{tabular}
+\end{center}
 
-\nextsection{From frequency change to three-dimensional geometry}
-Let $\mathbf{s}(t_e)$ be aircraft position at emission time $t_e$ and $\mathbf{x}$ the stationary listener position. The slant distance is
+This post-disclosure reconstruction shows which paths merit a closer look. Treating the first rank as proof could wrongly attribute the recording to a particular flight. Test new events with the answers withheld before claiming identification performance or a reliable location radius.
+
+\nextsection{What survives a break in the recording?}
+The first clip lasts 69.840\,s. The second starts 85.000\,s after the first begins and lasts 75.465\,s. Subtracting the first duration from the interval between starts leaves 15.160\,s unrecorded. The two clips span 160.465\,s in all. Closing that gap would move the second set of measurements to the wrong part of the flight.
+
+The study varied the gap by about one second to examine rounding in timestamps. That perturbation cannot establish the accuracy of the device clock.
+
+\fig{measurement_logic}{3.25in}{The left panel reconstructs illustrative $4f$ and $8f$ bands from a common spacing. They share the same measurement. The arithmetic example is schematic. The right panel shows the 62 reviewed observations used for the curve fit.}
+
+\subsection*{Two scores from the same sound}
+A narrow line in a time-frequency image is called a ridge. Assigning a line to harmonic $h$ turns its measured frequency $f_h$ into a common spacing $y=f_h/h$. This puts different lines on the same scale. It does not establish the engine's fundamental frequency. Source modulation, interference and a wrong harmonic assignment can affect several lines at once.
+
+The first score compares the predicted spacing with the 62 reviewed time blocks. The second looks for stronger sound along the predicted bands than along nearby control lines. It uses 70 non-overlapping frames of 2.048\,s each. Both scores can respond to the same persistent tone or overlapping source. Agreement between them would still leave only one recorded event.
+
+\subsection*{Would the method work indoors?}
+The FAA-funded PARTNER study found greater outdoor-to-indoor transmission at lower frequencies~\cite{partner}. FAA guidance also describes building-specific insulation~\cite{insulation}. An audible rumble alone need not preserve a traceable pitch curve. Windows, room resonances, the microphone and background noise can change it. The PARTNER work concerned mainly airport and runway noise. Testing indoor localization would require paired, synchronized indoor and outdoor recordings.
+
+\nextsection{Why the aircraft's earlier position matters}
+The microphone receives a sound after the aircraft has moved. Let $\mathbf{s}(t_e)$ be the aircraft position when it emits the sound, and $\mathbf{x}$ the stationary listener. Slant range $R$ includes vertical and horizontal separation. With sound speed $c$, the reception time $t_r$ in still air follows
 \begin{equation}
  R(t_e)=\|\mathbf{x}-\mathbf{s}(t_e)\|,\qquad
  t_r=t_e+\frac{R(t_e)}{c},
@@ -55,38 +68,58 @@ where $t_r$ is reception time and $c$ is sound speed. In still air, the received
  f_r(t_r)=\frac{f_s(t_e)}{1+\dot R(t_e)/c}.
  \label{eq:doppler}
 \end{equation}
-Approach gives $\dot R<0$ and raises the received frequency; recession lowers it. Crucially, the aircraft position is evaluated when the sound was emitted, not when the microphone received it.
-\fig{geometry}{3.15in}{Two conceptual listener candidates at different ground elevations, with the same aircraft altitude. Not to scale; the 1.5 m observer height is exaggerated. MSL denotes a common approximate orthometric datum. Actual ranges use Earth-centered, Earth-fixed coordinates; curvature, geoid variation and approximate pressure-height conversion prevent treating flat altitude subtraction as exact range geometry.}
-The environmental model uses a uniform wind $\mathbf{w}$. With $\mathbf{q}=\mathbf{x}-\mathbf{s}(t_e)$, delay $\tau$ solves $\|\mathbf{q}-\mathbf{w}\tau\|=c\tau$. Defining the air-relative ray direction $\mathbf{n}=(\mathbf{q}-\mathbf{w}\tau)/(c\tau)$ gives
+An approaching aircraft closes the range, so $\dot R<0$ and received pitch rises. As the aircraft recedes, pitch falls. Even at constant emitted pitch $f_s$, changing the listener position changes the predicted frequency curve.
+
+\fig{geometry}{3.05in}{Two listeners at different ground elevations see different slant ranges to the same aircraft. The drawing exaggerates the 1.5\,m microphone height. MSL denotes an approximate common mean-sea-level datum. The calculation uses Earth-centered, Earth-fixed coordinates.}
+
+For a uniform wind $\mathbf{w}$, set $\mathbf{q}=\mathbf{x}-\mathbf{s}(t_e)$. Travel time $\tau$ solves $\|\mathbf{q}-\mathbf{w}\tau\|=c\tau$. The air-relative direction $\mathbf{n}=(\mathbf{q}-\mathbf{w}\tau)/(c\tau)$ and aircraft ground velocity $\mathbf{v}_{\rm ground}$ give the frequency ratio
 \begin{equation}
  D=\frac{f_r}{f_s}=\left[1-\frac{\mathbf{n}\cdot\mathbf{v}_{\rm ground}}{c+\mathbf{n}\cdot\mathbf{w}}\right]^{-1}.
 \end{equation}
-Delay and frequency thus use one consistent moving-air model. Uniform wind is an approximation: spatial gradients and atmospheric refraction are not modeled.
+Using the same wind assumption in both equations keeps travel time and pitch consistent. A single wind vector cannot describe atmospheric refraction or variation along the path.
 
-\nextsection{A trajectory search at the capture time}
-Capture metadata establish the recording start; the second clip starts 85.000\,s later. Explicit timezone tags agree across the original video streams, although the device clock was not externally synchronized. A $\pm2$\,s clock-offset range around the capture timestamp is a modeling choice, not a calibrated clock-error interval.
+\nextsection{The timestamp changes the candidate set}
+The date-only search declined to name a unique aircraft. The next run treated the upload time as the capture time. Its estimated location missed the supplied reference by 55.0\,km. The public search chronology records this error. The notebook separates those 42 candidates from the corrected search. Upload time tells an analyst when a file moved, while capture time determines which flight paths could have produced the sound.
 
-\fig{flow_counts}{4.35in}{From measured audio and capture time to candidate trajectories and listener positions. Aircraft identity and observer coordinates are unknown to the search inputs, though already known to the investigators. Coverage and heuristic refinement narrow the ranked set; a 100 m grid step is not a confidence radius. A-27 leads curve RMS, not both scoring objectives. Reference agreement is checked only after ranking freeze, not used as a selection filter.}
-The archive contains 75,222 files and 101,298,620 raw points. The coarse scan evaluates 9,331,875 location--time pairs; refinement evaluates another 1,859,836. The 361-aircraft set is the union of top-200 selections across two source models and two coarse objectives, not an identity filter. Of 359 aircraft covered in at least one model, 358 are ranked per model.
+The original video streams agree on time zone. The device clock lacked external synchronization. The corrected fit allows $\pm2$\,s around the capture timestamp as a modeling assumption. The later analysis followed disclosure of both reference values, so the change in distance between runs cannot measure a gain in blind accuracy.
 
-The source-window screen extends from 600 s before capture start to 800 s after it, retaining delayed-source coverage rather than testing only receive-time airborne activity. Coarse ridge seeding uses 17 of the 62 reviewed blocks; final ridge scoring uses all 62.
+\fig{flow_counts}{3.75in}{Candidate counts at each stage. Four top-200 lists combine two pitch assumptions with two scores. Their overlap leaves 361 aircraft for refinement. The search uses sound and capture time. A 100\,m grid step describes search resolution.}
 
-Reported ground states and gaps exceeding 60\,s split segments; stale/leg markers are not treated as invalid positions. Geometric altitudes are not pressure-corrected. These coverage rules matter because rejecting short or flagged tracks without understanding the flags can remove plausible candidates.
+The trajectory archive~\cite{archive} holds 75,222 files and 101,298,620 points. The screen spans 600\,s before to 800\,s after the recording starts, allowing for propagation delay. Of 6,743 aircraft examined, 3,880 have enough coverage for the first comparison. Reported ground states and gaps over 60\,s split tracks. A stale or leg marker alone does not invalidate a position.
 
-\nextsection{Why this candidate ranks first}
-Each aircraft gets its own best retained listener position, clock offset and source spacing. These optimized explanations are then compared on the same 62 measured blocks, not at the supplied observer point.
-\fig{candidate_selection}{6.35in}{Five lowest retained RMS scores among 358 aircraft per source model, with the top three predictions and residuals. Zero residual is best; blank intervals are unrecorded. A-27 ranks first under both models. Margins of 0.0131 and 0.0205 Hz are numerical preferences, not calibrated significance or exclusion thresholds; close competitors remain viable. All plotted scores were recomputed from frozen predictions without refitting.}
-The same RMS winner matches the supplied reference aircraft, but ranks second and fifth by profiled pixel contrast. Identity and location were already known to investigators, though absent from the search inputs: this remains a post-disclosure comparison.
+The coarse scan checks 9,331,875 location--time pairs and refinement adds 1,859,836. In the refined set, 357 aircraft have fits under both models, one under each model alone and two under neither. Thus 359 have some coverage and 358 enter each model's ranking. The coarse curve screen uses 17 of the 62 blocks. The final ranking uses all 62.
 
-\nextsection{Aircraft types: comparison, not acoustic classification}
-The refinement set spans 108 archive-reported type categories among 361 aircraft. It includes 33 P28A, 31 C172, 17 B738, 13 C208, 12 PC12, 11 B763 and 10 AT76 aircraft, plus 10 unknown types. No type exclusion is applied to the main ranking. Metadata describe the archive entries; they do not independently classify the recorded engine sound.
-\fig{type_comparison}{3.25in}{Type composition and candidate comparisons in the fresh refinement set. Each star marks A-27, the recorder-supplied reference aircraft, not an observer position or unique location. The target is not selected by filtering to its type. Unknown types remain in the search. Categories are archive-reported, not independently registry-verified.}
-Periodic sound is compatible with several mechanisms. Blade-passage frequency is $f_{\rm BPF}=B\,\mathrm{RPM}/60$; a simple four-stroke ignition cadence is $f_{\rm ign}=N_c\,\mathrm{RPM}/120$. A two-blade propeller and four-cylinder four-stroke engine both produce 80\,Hz at 2400\,RPM. This overlap prevents the observed harmonics from uniquely identifying engine configuration or aircraft type.
+\nextsection{How close were the competing flight paths?}
+Each aircraft gets its own best retained listener position, clock offset and emitted spacing. The comparison asks which of these fitted explanations comes closest to the same measured curve. The participant's reference position stays out of that calculation.
 
-Post-freeze gates are sensitivity tests, not main filtering. A conventional-jet-code exclusion leaves 257/258 candidates for constant/drifting source models; a broad computational speed/range screen leaves 258/260. An illustrative 50--90\,m/s, 1.0--5.3\,km CPA screen leaves 204/213. A tighter 60--70\,m/s, 1.73--2.84\,km screen leaves 55/52 and rejects the target. The target is already first by RMS without any of these gates. A narrower filter is not necessarily a better one.
+\fig{candidate_selection}{6.2in}{The five smallest root mean square (RMS) errors in hertz for each model, with predictions and residuals for the leading three candidates. A residual is the predicted spacing minus the observed spacing. The scores come from saved predictions without refitting.}
 
-\nextsection{Ranking the competing trajectories}
-For model parameters $\theta$, measured common spacing $y_i$ and prediction $\widehat y_i$, the ridge objective is
+A-27 leads the runner-up by 0.0131\,Hz at constant pitch and 0.0205\,Hz with drift. Those gaps order the candidates. Without independent events they cannot say how often the preferred aircraft would be wrong. The contrast check on page 7 favors different aircraft.
+
+\nextsection{Can a type filter rule out a plausible match?}
+The 361 candidates cover 108 archive-reported type categories. They include 33 P28A, 31 C172, 17 B738, 13 C208, 12 PC12, 11 B763 and 10 AT76 aircraft. Ten entries lack a known type. The primary ranking retains these entries and uses no type filter.
+
+\fig{type_comparison}{3.1in}{Aircraft types in the refinement set and their fitted scores. Stars mark A-27. The labels come from the trajectory archive, without independent registry verification. They describe the candidates rather than identifying an engine from the recording.}
+
+A rotating propeller with $B$ blades gives a blade-passage frequency $f_{\rm BPF}=B\,\mathrm{RPM}/60$. For a four-stroke engine with $N_c$ cylinders, a simple ignition cadence is $f_{\rm ign}=N_c\,\mathrm{RPM}/120$. At 2400\,RPM a two-blade propeller and a four-cylinder four-stroke engine both give 80\,Hz. That overlap makes it risky to exclude aircraft by sound alone.
+
+\subsection*{A check after ranking}
+The table counts candidates retained by four alternative screens applied after the curve rankings were fixed. CPA means closest point of approach.
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Screen & Constant pitch & Bounded drift\\\midrule
+Exclude conventional jet codes & 257 & 258\\
+Broad computational speed and range limits & 258 & 260\\
+50--90\,m/s and 1.0--5.3\,km at CPA & 204 & 213\\
+60--70\,m/s and 1.73--2.84\,km at CPA & 55 & 52\\\bottomrule
+\end{tabular}
+\end{center}
+
+The narrowest screen removes A-27 under both models. It would discard the leading curve match before the analyst could examine the fit. None of these screens has been validated as an acoustic exclusion rule.
+
+\nextsection{Two ways to score the same flyover}
+The curve score summarizes the difference between measured spacing $y_i$ and predicted spacing $\widehat y(t_i;\theta)$ at each reviewed time $t_i$. For model parameters $\theta$, smaller values of the following RMS error indicate a closer fit.
 \begin{equation}
 E(\theta)=\sqrt{\frac{1}{62}\sum_{i=1}^{62}[\widehat y(t_i;\theta)-y_i]^2}.
 \end{equation}
@@ -94,31 +127,40 @@ The source is either constant in emitted spacing or allowed a bounded change,
 \begin{equation}
 f_s(t_e)=f_{\rm mid}\left[1+\delta\frac{t_e-t_{\rm mid}}{T_e}\right],\qquad |\delta|\leq0.03.
 \end{equation}
-Here $T_e$ is the fitted emission span: $\delta$ is the end-to-end fractional change relative to midpoint spacing. The free source spacing prevents a harmonic label from serving as an assumed aircraft identity.
-\fig{score_scatter}{3.0in}{Refined candidate scores under constant and drifting source models. Each star marks A-27, the recorder-supplied reference aircraft, not an observer position. Its strongest ridge fits do not imply it wins every objective. Each plotted aircraft pairs its best RMS with its best spectral contrast; the extrema can come from different retained geometry modes.}
+Here $T_e$ is the fitted emission span, and $\delta$ is the fractional change from start to finish relative to the midpoint spacing. Fitting that spacing allows the aircraft to emit an unknown pitch. A small drift can absorb a discrepancy that a constant source would have to explain through geometry.
+
+\fig{score_scatter}{3.0in}{Each point pairs an aircraft's smallest curve error with its largest spectral contrast. They can come from different fitted locations. Stars mark A-27. The strongest curve matches sit farthest left. Higher points have stronger contrast.}
+
 \begin{center}\small
 \begin{tabular}{@{}lrrr@{}}\toprule
-Source model & Target RMS & RMS rank & Profiled pixel rank\\\midrule
+Source model & A-27 curve error & Curve rank & Contrast rank\\\midrule
 Constant & 0.109325\,Hz & 1/358 & 2/358\\
 Up to 3\% drift & 0.095596\,Hz & 1/358 & 5/358\\\bottomrule
 \end{tabular}
 \end{center}
-Pixel ranks use equal nine-point $\pm1\%$ spacing profiling. They compare retained, ridge-screened geometry modes rather than an independent exhaustive pixel optimization. Neither a residual nor a contrast score is a calibrated identity probability.
 
-\nextsection{From coarse geometry to an environmental fit}
-The search uses finite trajectory-centered spatial domains rather than an observer-location prior. Coarse seeding uses a 1\,km grid over a $\pm12$\,km domain and still air at 343\,m/s. Selected candidates receive 250\,m and 100\,m refinement with terrain and atmospheric inputs. Refinement selection combines coarse ridge and pixel objectives; it does not simply follow the eventual winning aircraft.
-\fig{curve_fit}{3.35in}{Measured common spacing and corrected-capture model predictions, with residuals. The two source models are compared on the same observed blocks.}
-Terrain is sampled from ETOPO2022 with an EGM2008 geoid companion. Native spacing is approximately 1.85\,km north--south, so 100\,m search steps do not create 100\,m terrain information. Negative relief is floored at zero and listener height is ground plus 1.5\,m. GFS fields at 0.25-degree spacing supply uniform effective wind, temperature-dependent sound speed and pressure-height corrections. These are coarse modeled conditions, not a surveyed local atmosphere. Reported geometric heights bypass the pressure-altitude conversion.
+Contrast rewards spectral power above nearby background along predicted harmonics. Each candidate receives the same nine-point spacing check over $\pm1\%$. The search examines positions retained by the curve screen. It could miss a position that scores well by contrast alone. Neither score gives a calibrated probability of identity.
 
-The coarse pixel screen uses 18 frames; the final comparison uses 70 non-overlapping 2.048\,s frames. Whitened power near predicted fourth/eighth harmonics is contrasted with nearby control lines, balanced across clips/channels and trimmed. This direct spectral evidence complements the 62 reviewed blocks but reuses the same audio; it is not independent validation.
+\nextsection{How much detail can the environment support?}
+The initial sweep follows each trajectory over a $\pm12$\,km domain on a 1\,km grid, assuming still air and a sound speed of 343\,m/s. Candidates selected by the two scores receive finer searches at 250\,m and 100\,m with terrain and atmospheric information. These finite domains leave parts of the possible search space unexamined.
 
-\nextsection{A location estimate from the measured sound}
-The corrected inverse fits place the listener near the approximate recording reference. The reference is not used to move the frozen corrected estimates. Its agreement is evaluated only after the corrected ranking is frozen. Because the reference and aircraft identity were already known to the investigators, this is a post-disclosure comparison rather than a fresh held-out or blind test.
+\fig{curve_fit}{3.3in}{Predicted pitch spacing for A-27 against the same measured blocks. The residuals show where the fit misses the observations. The extra freedom to vary pitch reduces the overall error but changes the preferred listener position.}
 
-\fig{observer_geometry_schematic}{2.5in}{Non-geographic geometry illustration. The actual path, estimated coordinates and approximate recording reference are withheld publicly; scalar separation errors are reported in Section~11. This diagram is schematic, not a map of the event.}
-The public edition preserves model definitions and scalar results but omits recording coordinates, flight identifiers, geographic orientation and actual trajectory maps. The corrected location comparison can be understood without disclosing the recording area.
+\subsection*{Terrain and weather}
+ETOPO 2022 terrain and its EGM2008 geoid companion supply elevations~\cite{etopo}. The native spacing is about 1.85\,km north to south. Interpolating onto a 100\,m search grid cannot resolve every local slope. The model sets negative relief to zero and places the listener 1.5\,m above ground.
 
-At each RMS-selected mode's continuous closest approach, the model gives:
+Global Forecast System fields at 0.25-degree spacing supply an effective uniform wind, temperature-dependent sound speed and pressure-height adjustments~\cite{gfs}. Reported geometric heights bypass that conversion. Local conditions along the sound path could differ from the modeled atmosphere.
+
+\subsection*{Spectral evidence}
+The first contrast screen uses 18 frames. The final comparison uses 70 non-overlapping frames of 2.048\,s. The calculation reduces the effect of background frequencies before comparing predicted fourth and eighth harmonics with nearby control lines. It balances clips and channels and trims the result. It can reuse physical information already represented in the curve score.
+
+\nextsection{Altitude, ground clearance and distance}
+Moving the listener changes the angle of approach and the time the sound takes to arrive. For each pitch model, the search selects the listener position that minimizes curve error. The following distances describe the aircraft's closest approach to that fitted listener. The separate question of agreement with the participant's reference appears in Section~11.
+
+\fig{observer_geometry_schematic}{2.5in}{A schematic of the approach geometry. The public figure omits the real orientation, geographic path and listener coordinates. Distances in the table come from the fitted model, independently of the drawing's scale.}
+
+The calculation minimizes three-dimensional distance continuously over the observed emission interval for each selected curve fit. MSL denotes approximate mean sea level.
+
 \begin{center}\small
 \begin{tabular}{@{}lrr@{}}\toprule
 Quantity (m) & Constant source & Bounded drift\\\midrule
@@ -130,19 +172,26 @@ Horizontal separation & 1140.27 & 1237.55\\
 Slant range & 1542.00 & 1615.13\\\bottomrule
 \end{tabular}
 \end{center}
-These are model-derived heights and ranges, not surveyed elevations. For example, the constant-source orthometric altitude difference is 1038.15 m, slightly different from the local-tangent 1038.05 m because of curvature and geoid variation.
+Consider the constant-pitch solution. Subtracting the listener's elevation from the aircraft's altitude gives 1038.15\,m. The vertical component in the listener's local frame is 1038.05\,m. Curvature and variation in the geoid, the surface used as a height reference, explain the small difference. The range calculation uses Earth-fixed coordinates.
 
-Continuous CPA minimization over the recorded emission interval gives slant ranges of 1.542\,km for the constant-source RMS fit and 1.615\,km for the drifting-source RMS fit. Corresponding horizontal distances are 1.140 and 1.238\,km; local-tangent vertical clearance is about 1.038\,km. These are distinct geometric quantities, not interchangeable versions of altitude. The Earth-fixed speed magnitude is approximately 56.68\,m/s and includes vertical motion. These values are conditional model outputs, not direct range measurements.
+The horizontal distances are 1.140 and 1.238\,km. Including about 1.038\,km of vertical separation gives slant ranges of 1.542 and 1.615\,km. Earth-fixed speed is approximately 56.68\,m/s and includes vertical motion. These quantities depend on the fitted position and trajectory. The microphone never measures them directly.
 
-\nextsection{Alternative basins and forward consistency}
-After freezing the corrected ranking, a target-only profile explores a $\pm12$\,km domain at 250\,m spacing with the same $\pm2$\,s clock bounds. This is a diagnostic of the selected trajectory, not another all-aircraft identification test and not a calibrated location posterior.
-\fig{model_sensitivity}{3.3in}{Minimum RMS increase by spatial-distance bin in the post-freeze target-only profile. The coarse profile exposes alternative basins; it does not establish a confidence radius or guarantee that all possible solutions have been found. Its constant-pitch grid minimum need not equal the finer frozen-search minimum.}
-More than 1\,km from the profile minimum, the best alternative is worse by only 0.04189\,Hz under constant pitch and 0.02687\,Hz under drifting pitch. A secondary drift basin about 2.5\,km away therefore remains competitive on the scale of an uncalibrated residual. Small error against one approximate reference should not be converted into a general accuracy claim.
+\nextsection{Could a distant position fit nearly as well?}
+After the corrected ranking was fixed, a separate check kept the A-27 trajectory and searched for other listener positions. The grid covers $\pm12$\,km at 250\,m intervals with the same $\pm2$\,s clock limits. This question concerns location ambiguity with one aircraft held fixed. It leaves the all-aircraft rankings unchanged.
 
-A separate forward check fixes the listener at the disclosed reference and profiles nuisance parameters. RMS is 0.111969\,Hz for constant pitch and 0.099394\,Hz for drifting pitch, close to the corresponding free-location fits. The constant-source clock hits its $+2$\,s bound. This supports consistency with the reference under the model; it is not an independent prediction, since the location is fixed using disclosed information. Source uncertainty, model weather, clock calibration and harmonic correlations remain relevant.
+\fig{model_sensitivity}{3.25in}{Smallest increase in curve error at each distance from the best grid position. A dip away from the origin means another area can explain much of the same curve. Distances start at the grid minimum, which can differ from the finer search's selected position.}
 
-\nextsection{Corrected location agreement and its limits}
-\fig{corrected_location_agreement}{3.35in}{WGS84 geodesic separations between frozen corrected-search estimates and the supplied approximate recording point. These are post-disclosure agreement measurements, not held-out accuracy guarantees. Each source model contributes its RMS-selected and spectral-contrast-selected estimate.}
+Beyond 1\,km from the grid minimum, the best alternative increases RMS by just 0.04189\,Hz for constant pitch and 0.02687\,Hz for drift. The latter falls in the 2.50--2.75\,km distance band. A small miss against one reference can therefore coexist with a plausible position kilometers away. There is no calibrated cutoff for rejecting such alternatives.
+
+\subsection*{A different question with the reference fixed}
+If the microphone were at the disclosed reference, how closely could the same aircraft reproduce the sound? Fitting the remaining parameters gives 0.111969\,Hz with constant pitch and 0.099394\,Hz with drift. Both are close to the corresponding fits with a free listener position. The constant-pitch clock offset reaches its $+2$\,s limit.
+
+This check supports compatibility with the supplied location. Fixing the listener there prevents the check from measuring independent predictive accuracy. Uncertainty in source pitch, modeled weather, device timing and shared harmonic errors remains.
+
+\nextsection{What does the distance to the reference mean?}
+The location comparison began after the corrected ranking was fixed. For each pitch assumption the analyst compared A-27's best curve position and best spectral position with the participant's approximate recording point. The reference never moved the fitted positions.
+
+\fig{corrected_location_agreement}{3.25in}{Surface distance on the WGS84 reference ellipsoid from each A-27 estimate to the supplied recording point. The two spectral positions lie farther from the reference. Both belong to A-27, even though other aircraft scored higher by contrast.}
 \begin{center}\small
 \begin{tabular}{@{}llr@{}}\toprule
 Source model & Location selected by & Separation from reference\\\midrule
@@ -152,29 +201,30 @@ Constant & Spectral contrast & 167.6\,m\\
 Up to 3\% drift & Spectral contrast & 158.6\,m\\\bottomrule
 \end{tabular}
 \end{center}
-The two RMS-selected estimates agree with the approximate reference within 80\,m. That is meaningful agreement for this corrected-time reconstruction, but the point's accuracy has not been independently established. If it is within $\epsilon$ of the true recorder, each separation differs from the true location error by at most $\epsilon$ by the triangle inequality. The unknown $\epsilon$ is not a fitted confidence bound.
 
-The reference was known before this corrected analysis, even though its coordinates were omitted from the search inputs. This is consequently a post-disclosure comparison, not a blind validation. It supports the narrower claim that a fresh, identity-unfiltered corrected-time search yields a best-RMS trajectory and conditional locations consistent with the supplied reference. The alternative pixel leaders and spatial basins prevent a unique-identity or general meter-level accuracy claim.
+\subsection*{Why an 80\,m accuracy claim would be misleading}
+Both positions selected by curve error fell within 80\,m of the supplied point. Its accuracy was never independently established. If that point is at most $\epsilon$ from the true recorder, then the triangle inequality limits the difference between the tabulated distance and the real error to $\epsilon$. The value of $\epsilon$ remains unknown.
 
-\nextsection{Conclusions and reproducibility}
-With the capture time corrected, the measured Doppler curve produces a strong model-conditional result: the supplied aircraft ranks first by RMS in both source models among 358 refined candidates, and its RMS-selected listener estimates are 56.5\,m and 79.1\,m from the approximate recording point. The analysis uses sound to constrain observer geometry rather than inserting that point into the search. 
+Even an exact reference would leave one flyover, two connected clips and several competing fits. The analyst knew the reference before fitting, although the code excluded it. An applied team can use these results to decide which paths merit inspection. It cannot assign a general search radius, identify a unique source or attach a probability to one recorder position.
 
-The limits are equally specific. The corrected analysis was post-disclosure, the reference is approximate, refinement is finite and selected, pixel ranking is restricted to retained geometry modes, and alternative spatial basins remain. None of these results constitutes a calibrated identity probability or a validated 80\,m accuracy specification. 
+\nextsection{What to validate before relying on a match}
+Use the pitch curve to prioritize candidate paths, and keep close alternatives visible. A-27 led both curve rankings, but the spectral score favored other aircraft. Its fitted positions also changed with the pitch assumption. Reporting a single location would hide the most important uncertainty.
 
-An independent numerical reproduction across all 359 covered aircraft agreed within $8.9\times10^{-16}$ Hz for RMS and $2.4\times10^{-13}$ dB for pixel contrast. This verifies numerical reproducibility, not physical accuracy.
+\textbf{A prospective test.} Verify capture clocks independently. Check trajectory coverage and identities. Collect separate flyovers or use synchronized receivers. Specify the pitch and atmospheric assumptions, candidate rules and conditions for declining a match before seeing results. Lock the aircraft and location predictions before revealing identities or surveyed positions. Record false matches, abstentions and distance errors separately.
 
-A stronger next experiment should verify capture timestamps independently; audit aircraft identifiers and trajectory coverage; use separated flyovers or synchronized receivers; and calibrate source-pitch and atmospheric assumptions. Methods, candidate rules and a location prediction should be frozen before a new reference position is revealed. Such a prospective test can measure error and false matches without conflating post-disclosure reconstruction with blind performance.
+\subsection*{What readers can reproduce}
+The original numerical check covered all 359 aircraft with any refined fit. Agreement within $8.9\times10^{-16}$\,Hz for RMS and $2.4\times10^{-13}$\,dB for contrast checks arithmetic. Physical accuracy requires independent events.
 
-\subsection*{Reproducibility and publication scope}
+Open \texttt{notebooks/Aircraft\_Audio\_Geolocation.ipynb} to view the saved outputs. With Python, NumPy, pandas, Matplotlib, JupyterLab and IPykernel installed, restart the kernel and run all cells. Embedded tables reproduce the public comparisons and synthetic equation checks offline. The public package omits raw audio, original spectral pixels, flight identifiers, recording dates and times, geographic tracks and coordinates. Repeating the signal extraction or complete trajectory and weather search requires private inputs.
 
-Public materials retain anonymized measured curves, candidate scores, declared rules, scalar comparison errors and synthetic physics checks. They omit raw audio, original spectral pixels, flight identifiers, capture dates and actual geographic tracks or reference coordinates. The standalone public \LaTeX{} source contains no inactive private branches. Exact-input geographic reproduction remains private.
-
+\begingroup\raggedright
 \begin{thebibliography}{9}\small
-\bibitem{archive} ADSB.lol contributors. Public aircraft trajectory archive and associated metadata. \url{https://www.adsb.lol/}. Coverage and metadata are imperfect; archive membership is not proof of acoustic audibility.
+\bibitem{archive} ADSB.lol contributors. Public aircraft trajectory archive and associated metadata. \url{https://www.adsb.lol/}. Coverage and metadata are imperfect. Archive membership alone cannot establish audibility.
 \bibitem{etopo} NOAA National Centers for Environmental Information. ETOPO 2022 global relief model and EGM2008 geoid companion. \url{https://doi.org/10.25921/fd45-gt74}.
-\bibitem{gfs} NOAA/NCEP. Global Forecast System atmospheric model fields. \url{https://www.nco.ncep.noaa.gov/pmb/products/gfs/}. Forecast/model fields were used, not local station observations.
-\bibitem{demo} Original audio-geolocation demonstration. \url{https://www.youtube.com/watch?v=UytYrhYLOKI}. The present work adapts its acoustic/trajectory reasoning; it is not an exact replication. Independent two-event timing, an observed intervening-silence test and visual corroboration were not available or were deliberately excluded here.
+\bibitem{gfs} NOAA/NCEP. Global Forecast System atmospheric model fields. \url{https://www.nco.ncep.noaa.gov/pmb/products/gfs/}. The analysis uses modeled fields.
+\bibitem{demo} Original audio-geolocation demonstration. \url{https://www.youtube.com/watch?v=UytYrhYLOKI}. This adaptation follows its acoustic and trajectory reasoning. It lacks independent two-event timing, observed intervening silence and visual corroboration.
 \bibitem{partner} Hodgdon, K. K., Atchley, A. A., and Bernhard, R. J. \textit{Low Frequency Noise Study}. PARTNER-COE-2007-001, April 2007, p.~4. FAA-funded study. \url{https://ascent.aero/documents/2020/01/low-frequency-noise-study.pdf}.
 \bibitem{insulation} Federal Aviation Administration. \textit{Guidelines for Sound Insulation of Structures Exposed to Aircraft Noise}. Advisory Circular 150/5000-9B, 8 June 2022. \url{https://www.faa.gov/documentLibrary/media/Advisory_Circular/150-5000-9B-Sound-Insulation-2022.pdf}.
 \end{thebibliography}
+\endgroup
 \end{document}

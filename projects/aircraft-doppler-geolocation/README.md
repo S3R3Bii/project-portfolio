@@ -1,95 +1,87 @@
-# Aircraft sound as a geolocation signal
-## Capture-time inference and retrospective validation
-**James N. Jean IV · Applied signal processing and inverse problems**
+<a id="aircraft-sound-as-a-geolocation-signal"></a>
 
-[Technical manuscript](Audio_Location_Public.pdf) · [Single executed Python notebook](notebooks/Aircraft_Audio_Geolocation.ipynb) · [Project ZIP](Aircraft_Audio_Public_Project.zip)
+# Can one flyover identify an aircraft and locate the recorder?
 
-> A short recording contains measurable Doppler structure. This project tests how much that structure can tell us about the aircraft and the observer, and where a favorable fit can still mislead.
+Use the sound to shortlist flight paths for review. In a reconstruction of one flyover, the aircraft the participant named ranked **first of 358** on pitch-curve fit under both models, but second and fifth on a spectral check. The analyst already knew the aircraft and approximate recording location before the corrected search, so an identification or a location claim needs a new blind test.
 
-## Study design
-The analysis uses capture timestamps and a global aircraft-trajectory archive. It was performed after the participant supplied aircraft identity and an approximate location. Those values were excluded from fitting inputs; this is a **post-disclosure retrospective analysis, not a blind experiment**. The supplied target is anonymized as A-27.
-
-## Abstract
-Two clips of one flyover were aligned on a shared reception-time axis, preserving the unrecorded interval. Sixty-two harmonic-spacing measurements were compared with three-dimensional trajectory predictions incorporating acoustic travel time, atmosphere and bounded source-pitch behavior. The capture-time coarse search examined 6,743 aircraft; 3,880 had coarse coverage. A union of top-ranked candidates across two source models and two objectives selected 361 for refinement. Of these, 359 had coverage under at least one model and 358 were ranked for each objective/model.
-
-The supplied aircraft ranked first by curve RMS under both source models and second/fifth by spectral contrast. Its curve-optimal inferred observer points were approximately **56.5 m and 79.1 m** from the participant's approximate reference. These are encouraging retrospective results, not confidence radii or proof of unique identification. An alternative near-optimal spatial basin remains, and a preregistered blind replication is required.
-
-![Search and refinement counts](figures/flow_counts.png)
-
-## Why the top candidate ranks first
-The five lowest curve-error scores and the top three actual prediction curves are shown below. Each aircraft is compared at its own best retained location, clock and pitch parameters. A-27 has the smallest RMS in both models; its advantages of 0.0131 Hz and 0.0205 Hz over the runners-up are numerical preferences, not calibrated exclusion thresholds. The close alternatives and full residuals remain visible.
-
-![Actual top-candidate curves and score comparison](figures/candidate_selection.png)
-
-## Research questions
-1. What information survives in a real harmonic-spacing curve?
-2. How do slant range, propagation delay, wind and source pitch alter the prediction?
-3. Does the preferred aircraft survive changes in objective and modeling assumptions?
-4. How far are frozen predictions from a subsequently used reference location?
-
-## Method
-| Stage | Calculation | Guardrail |
-|---|---|---|
-| Capture-time audit | Verify original capture metadata and the two-clip interval | Keep acquisition time distinct from file-transfer time |
-| Measurement | Review 62 common-spacing observations | Spacing is not automatically an engine fundamental |
-| Clip alignment | Preserve approximately 15.16 s of missing recording | A gap is neither silence nor another flyover |
-| Propagation | Solve retarded emission time and three-dimensional range | Altitude alone is not slant distance |
-| Coarse search | Compare capture-window trajectories over covered geometry | State archive and model coverage |
-| Refinement | Union of top 200 aircraft per model/objective | Do not select by known identity or location |
-| Validation | Freeze predictions, then calculate scalar reference errors | Post-disclosure analysis is not blind |
+<a id="capture-time-inference-and-retrospective-validation"></a>
+<a id="abstract"></a>
 
 ## Results
-| Source model | Objective | A-27 rank | Reference separation |
+
+The search fitted a listener position for each ranked aircraft. The table follows the same aircraft, anonymized as A-27, even when another aircraft scored higher.
+
+| Pitch model | Scoring rule | A-27 rank | Distance to reference |
 |---|---|---:|---:|
-| Constant pitch | Curve RMS | 1 / 358 | 56.5 m |
-| Up to 3% drift | Curve RMS | 1 / 358 | 79.1 m |
-| Constant pitch | Spectral contrast | 2 / 358 | 167.6 m |
+| Constant | Curve error | 1 / 358 | 56.5 m |
+| Up to 3% drift | Curve error | 1 / 358 | 79.1 m |
+| Constant | Spectral contrast | 2 / 358 | 167.6 m |
 | Up to 3% drift | Spectral contrast | 5 / 358 | 158.6 m |
 
-Lower curve RMS and higher spectral contrast are preferred. Spectral ranking is among retained ridge-screened geometry modes, **not an independent exhaustive spectral optimization**. Ranks are not probabilities. Aircraft type labels come from archive metadata, not an acoustic classifier.
+[Distances](data/corrected_location_validation.csv) measure how far A-27’s fitted listener positions fell from the participant’s approximate recording point. Its accuracy is unknown. The smaller distances cannot establish a reliable search radius.
 
-The reference location is approximate. No calibrated 95% radius or unique observer pin follows from these distances; the private diagnostics retain another near-optimal basin roughly 2.5 km away.
+<a id="study-design"></a>
+<a id="research-questions"></a>
 
-![All capture-time candidates by type and objective](figures/score_scatter.png)
+## Which timestamp belongs to the sound?
 
-![Scalar retrospective location comparison](figures/corrected_location_agreement.png)
+The [search history](figures/chronology.pdf) starts with a date-only search that declined to identify a unique aircraft. The next run used upload time as the recording time. Its estimated location missed the reference by **55 km**. The [notebook](notebooks/Aircraft_Audio_Geolocation.ipynb) separates those 42 candidates from the corrected search.
+
+Upload time describes a file transfer. Capture time determines which flight paths could have produced the sound. The corrected search used capture metadata and measured sound, with a two-second allowance in either direction for the unsynchronized device clock. Neither the supplied identity nor the location entered the fitting code. Because disclosure preceded the rerun, comparing the distances across searches cannot establish an accuracy improvement.
+
+## Why the top candidate ranks first
+
+Two clips captured the same pass. The analysis kept the **15.160-second gap** empty. The missing interval supplies no evidence of silence. Across 62 measured time blocks, spacing between related tones changed as the aircraft approached and receded.
+
+The model predicted that change for each flight path, allowing the listener position, clock offset and emitted pitch to vary. The closest match had the smallest root mean square (RMS) error, a measure of typical curve mismatch in hertz that gives larger misses more weight.
+
+[![Five lowest curve errors and three leading fits. A-27 narrowly leads under both pitch assumptions. Blank intervals mark missing audio.](figures/candidate_selection.png)](figures/candidate_selection.png)
+
+A-27 led the runner-up by 0.0131 Hz with constant pitch and 0.0205 Hz with drift. Neither gap establishes the chance of a false match. The spectral check rewarded stronger sound along predicted frequency bands. It reused the recording and considered only positions retained by the curve search.
+
+## Limitations and next experiment
+
+Even with A-27 fixed, a [second fit](data/conditional_spatial_profile_radial.csv) about 2.5 km from the best position in a separate grid search increased the drifting model’s error by just 0.027 Hz. A tight search around one point could miss another plausible position.
+
+A prospective test should verify the recording clock independently, predefine the scoring and abstention rules, then withhold aircraft identities and surveyed recorder positions until predictions are locked. Across separate flyovers, measure false matches, declined cases and location errors separately.
+
+<details>
+<summary>Search coverage, competing scores and recording conditions</summary>
+
+## Method
+
+The [search log](data/corrected_search_summary.json) records 6,743 aircraft in the broad scan. Of those, 3,880 had enough trajectory coverage for an initial fit. The top 200 from each pairing of two pitch models and two scores yielded 361 distinct candidates for refinement.
+
+[![Search stages from the capture window to four overlapping candidate lists and the final model rankings. Grid sketches show search spacing.](figures/flow_counts.png)](figures/flow_counts.png)
+
+The [candidate table](data/corrected_candidate_scores.csv) includes 357 aircraft with fits under both models, one with constant pitch alone, one with drift alone and two with neither. That leaves 359 with any fit and 358 per model. Lower curve error and higher spectral contrast are better. A star marks A-27. Type labels come from archive records.
+
+[![Curve mismatch in hertz and spectral contrast in decibels for each ranked aircraft. The star has the smallest curve error but other aircraft have higher contrast.](figures/score_scatter.png)](figures/score_scatter.png)
+
+[![A-27’s fitted recording positions fall 56.5 and 79.1 meters from the reference using curve error and 167.6 and 158.6 meters away using spectral contrast.](figures/corrected_location_agreement.png)](figures/corrected_location_agreement.png)
 
 ## Observer geometry and recording conditions
-Aircraft altitude, ground elevation and microphone height are separate quantities. Observer altitude is ground elevation plus microphone height; the vertical gap to the aircraft combines with horizontal separation to form three-dimensional slant range. Acoustic travel time is evaluated along that propagation geometry rather than treating altitude as distance.
 
-Low-frequency aircraft sound may remain measurable inside a building, depending on construction, openings, background noise and recording hardware. That physical possibility is not validation of an indoor location or of this particular recording. The manuscript discusses the transmission limits and supporting references.
+The sound travels from the aircraft’s earlier position to the listener. That distance combines horizontal separation with height above the microphone. Terrain, wind and source pitch can all change a fit. Low-frequency sound can reach indoors, but no indoor localization test was performed. The report covers propagation on pages 2–3 and alternative positions on page 10.
+
+</details>
+
+## Repository guide
+
+- [Technical report](Audio_Location_Public.pdf) by James N. Jean IV · [LaTeX source and figures](manuscript/) · [Original project ZIP](Aircraft_Audio_Public_Project.zip), including the earlier edition.
+- [Anonymized measurements and scores](data/) · [Propagation code](src/) · [Consistency tests](tests/) · [Public release boundaries](publication_scope.json).
+
+## Sources
+
+The analysis uses the [ADSB.lol archive](https://github.com/adsblol/globe_history_2026), [NOAA ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model) and [NCEP GFS atmospheric fields](https://www.nco.ncep.noaa.gov/pmb/products/gfs/). The [original demonstration](https://youtu.be/UytYrhYLOKI) inspired the approach.
 
 ## Run the single notebook
-Download [Aircraft_Audio_Geolocation.ipynb](notebooks/Aircraft_Audio_Geolocation.ipynb), then:
+
+View the [executed notebook](notebooks/Aircraft_Audio_Geolocation.ipynb) directly, or download it and run these commands from its directory in a Python environment.
 
 ```bash
 python -m pip install numpy pandas matplotlib jupyterlab ipykernel
 jupyter lab Aircraft_Audio_Geolocation.ipynb
 ```
 
-Choose **Restart Kernel and Run All Cells**. The notebook embeds its sanitized CSV/JSON tables and propagation functions. No other project files or network access are needed to reproduce its retained-data figures and synthetic physics checks after installing dependencies.
-
-The walkthrough follows measured sound and its missing interval, the search/refinement funnel, all 361 retained candidates, scalar validation, observer geometry and synthetic tests. Executed outputs are included.
-
-**Star markers identify A-27, the supplied reference aircraft.** They do not mark observer positions or statistical significance. The funnel's spatial grids are schematic, not confidence regions.
-
-This one file does **not** reproduce original private audio extraction or the full trajectory/environment search; those require separately archived private inputs. Synthetic checks verify equation consistency, not real-world localization accuracy.
-
-## Repository guide
-- `notebooks/Aircraft_Audio_Geolocation.ipynb`: single executed, embedded-input walkthrough.
-- `data/`: relative-time measurements, corrected candidate scores and scalar validation.
-- `src/`, `tests/`: propagation code and consistency tests.
-- `manuscript/`: LaTeX source and figure assets.
-- `Audio_Location_Public.pdf`: current readable report.
-- `Aircraft_Audio_Public_Project.zip`: portable source and evidence package.
-
-## Limitations and next experiment
-This is one retrospective event with uncertainty in source behavior, atmosphere, timing, coverage and geometric identifiability. The next experiment should preregister model choices, collect independent recordings and withhold identity and reference coordinates until predictions are frozen.
-
-The public edition omits recordings, exact recording date/time, aircraft identifiers, geographic tracks and observer coordinates. Private evidence is archived separately. No general forensic-service accuracy claim is made.
-
-## Sources
-- [ADSB.lol archive](https://github.com/adsblol/globe_history_2026)
-- [NOAA ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model)
-- NCEP GFS atmospheric fields; retrieval and assumptions in the manuscript.
-- [Original methodological video](https://youtu.be/UytYrhYLOKI), credited as inspiration, not validation of this test.
+Choose **Restart Kernel and Run All Cells**. After installation, the notebook uses embedded tables to redraw the retained results and run synthetic checks of the equations offline. The public files omit the audio, original spectral pixels, recording dates and times, flight identifiers, geographic tracks and coordinates. They cannot repeat the original signal extraction or the full trajectory and weather search.
