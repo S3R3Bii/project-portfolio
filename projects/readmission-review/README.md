@@ -1,6 +1,6 @@
 # Chart review under a fixed budget
 
-**With 1,373 slots, a discharge model selected 226 charts with a recorded early return, compared with 212 using prior inpatient stays.** Switching methods replaced 437 charts. The uncertainty interval includes zero, so the practical next step is a comparison with newer, independent data.
+**Keep prior inpatient stays as the benchmark until the full model proves useful on newer records.** With the same 1,373 review slots, the model found 226 recorded early returns (16.5% yield) versus 212 (15.4%) using prior stays alone. Changing the ranking would replace 437 charts for a net gain of 14. The uncertainty interval for the difference in yield includes zero.
 
 [Read the full analysis](REPORT.md) · [Explore the four budgets](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/readmission-review/index.html) · [Portfolio card](https://james-jean-data-science.s3r3bii.chatgpt.site/#readmission-review)
 
@@ -26,4 +26,4 @@ The analysis downloads the [original archive](https://archive.ics.uci.edu/static
 
 Inspect [the results file](results/results.json) and [the queue table](results/queues.csv) for machine-readable values. Small floating-point differences are possible across library builds. The test is internal, with one record per person and no temporal or hospital holdout. These lists support a retrospective methods comparison only.
 
-**Attribution.** Clore, J., Cios, K., DeShazo, J., & Strack, B. (2014). [Diabetes 130-US Hospitals for Years 1999–2008](https://doi.org/10.24432/C5230J). UCI Machine Learning Repository. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This study filters the encounters and reports new aggregate results. Independent, AI-assisted analysis by James N. Jean IV.
+**Attribution.** Clore, J., Cios, K., DeShazo, J., & Strack, B. (2014). [Diabetes 130-US Hospitals for Years 1999–2008](https://doi.org/10.24432/C5230J). UCI Machine Learning Repository. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This study filters the encounters and reports new aggregate results. James N. Jean IV conducted the analysis with AI assistance.
