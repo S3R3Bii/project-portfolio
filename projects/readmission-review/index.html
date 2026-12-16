@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Compare two ways to select hospital charts for retrospective review. Explore how many recorded returns in under 30 days each queue includes or misses.">
+  <title>Early returns and chart review | James N. Jean IV</title>
+  <style>
+    :root {
+      color-scheme:light;
+      --ink:#112f45;
+      --muted:#465e6d;
+      --sea:#006b69;
+      --light:#e5f4f0;
+      --line:#cbdadc;
+      --snow:#f5f8f7;
+      --white:#fff;
+      --missed:repeating-linear-gradient(120deg,#e7edee 0 4px,#b8cbd0 4px 6px);
+    }
+    * {box-sizing:border-box}
+    html {font:100%/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body {margin:0;background:var(--snow);color:var(--ink);font-variant-numeric:tabular-nums}
+    [hidden] {display:none!important}
+    a {color:var(--sea);text-underline-offset:.2em;text-decoration-thickness:1px;font-weight:650}
+    a:hover {color:var(--ink);text-decoration-thickness:2px}
+    :focus-visible,input:focus-visible + span {outline:3px solid #b84916;outline-offset:4px}
+    .wrap {max-width:62rem;margin:0 auto;padding:0 clamp(1rem,4vw,2.5rem)}
+    header,footer {display:flex;justify-content:space-between;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;color:var(--muted);font-size:.875rem}
+    header {padding:.7rem 0;border-top:3px solid var(--sea);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2;background:var(--snow)}
+    .byline {display:flex;flex-direction:column;gap:.1rem;font-size:.9rem;color:var(--ink)}
+    .byline small {font-size:.875rem;color:var(--muted)}
+    @media(max-width:690px){header{gap:.35rem} .byline{width:100%}header a{order:1} header{position:sticky}}
+    header a {text-decoration:none}
+    footer {margin-top:1.4rem;padding:1rem 0 2rem;border-top:1px solid var(--line)}
+    footer nav {display:flex;gap:1.2rem;flex-wrap:wrap}
+    h1,h2,h3,p,figure {margin:0}
+    h1 {max-width:23ch;line-height:1.08;font-size:clamp(2rem,5.5vw,3.375rem);letter-spacing:-.046em;font-weight:700;text-wrap:balance}
+    .intro {padding:clamp(1.4rem,3.4vw,2rem) 0 1.25rem}
+    .eyebrow {color:var(--sea);font-weight:740;font-size:.75rem;text-transform:uppercase;letter-spacing:.11em;margin-bottom:.6rem}
+    .description {max-width:70ch;color:var(--muted);font-size:clamp(1rem,2vw,1.125rem);margin-top:.8rem}
+    .panel {background:var(--white);border:1px solid var(--line);border-radius:1rem;padding:clamp(.95rem,3.3vw,1.8rem)}
+    .top {display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+    fieldset {margin:0;padding:0;border:0;min-width:0;flex:1 1 16rem;max-width:22rem}
+    legend {font-weight:700;padding:0;margin-bottom:.5rem}
+    .choices {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+    label {position:relative;cursor:pointer}
+    label span {display:grid;place-items:center;min-height:2.8rem;border:1px solid #799099;border-radius:.45rem;font-weight:700}
+    label input,.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    label:hover span {background:var(--light)}
+    input:checked + span {background:var(--ink);border-color:var(--ink);color:var(--white)}
+    .queue {color:var(--muted);font-size:.92rem}
+    .queue strong {display:block;font-size:1.55rem;line-height:1.23;color:var(--ink);letter-spacing:-.03em}
+    .finding {margin-top:1.2rem;border-left:.25rem solid var(--sea);background:var(--light);padding:.9rem 1rem;border-radius:0 .4rem .4rem 0}
+    .finding h2 {font-size:clamp(1.1rem,2.6vw,1.35rem);line-height:1.32;letter-spacing:-.022em}
+    .finding p {margin-top:.25rem;font-size:.95rem}
+    figure {margin-top:1.3rem}
+    figcaption {font-size:.95rem;color:var(--muted)}
+    .row {margin-top:1.1rem}
+    .name,.counts {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.2rem .5rem}
+    .name h3 {font-size:1.02rem;font-weight:680}
+    .rate {font-weight:750;color:var(--sea);font-size:1.09rem}
+    .bar {height:1.32rem;overflow:hidden;border-radius:.26rem;background:var(--missed);margin:.34rem 0 .3rem;box-shadow:0 0 0 1px #c9d6da}
+    .bar span {display:block;height:100%;background:var(--sea);width:0}
+    .counts {font-size:.9rem;font-weight:600;color:var(--muted)}
+    .counts span:first-child {color:var(--sea)}
+    .counts span::before {display:inline-block;content:"";width:.7rem;height:.7rem;vertical-align:baseline;border-radius:2px;background:var(--sea);margin-right:.4rem}
+    .counts span + span::before {background:var(--missed);outline:1px solid #72858b}
+    .method {margin-top:1.25rem;color:var(--muted);font-size:.9rem;max-width:86ch}
+    details {margin-top:1.2rem;border-top:1px solid var(--line);padding-top:.6rem}
+    summary {font-size:.96rem;min-height:2.75rem;padding:.65rem .25rem;cursor:pointer;font-weight:680;color:var(--sea)}
+    table {border-collapse:collapse;width:100%;font-size:.92rem}
+    caption {text-align:left;font-size:.9rem;color:var(--muted);margin-bottom:.5rem}
+    th,td {padding:.5rem .45rem;text-align:right;border-bottom:1px solid var(--line)}
+    th:first-child {text-align:left}
+    thead {font-size:.85rem;color:var(--muted)}
+    tbody tr.active {background:var(--light)}
+    .limit {margin:1rem 0;color:var(--muted);font-size:.92rem;max-width:92ch}
+    .limit strong {color:var(--ink)}
+    @media (max-width:39rem) {
+      header {font-size:.8rem;gap:.3rem .8rem}
+      .intro {padding-top:1.15rem}
+      .top {display:block}
+      fieldset {max-width:none}
+      .queue {margin-top:.75rem}
+      .queue strong {display:inline;font-size:1.1rem}
+      .finding {margin-top:.85rem;padding:.8rem}
+      .name h3,.rate {font-size:.95rem}
+      .counts,table,thead {font-size:.8rem}
+      td,th {padding:.45rem .15rem;overflow-wrap:anywhere}
+      table {table-layout:fixed}
+      footer nav {flex-basis:100%}
+    }
+    @media (forced-colors:active) {
+      input:checked + span {outline:2px solid Highlight;text-decoration:underline}
+      .bar {border:1px solid CanvasText}
+      .bar span {background:Highlight;forced-color-adjust:none}
+      tbody tr.active {outline:2px solid Highlight}
+    }
+    @media print {
+      body {background:white}
+      .bar,.counts span::before {print-color-adjust:exact}
+      .panel,figure {break-inside:avoid}
+      .wrap {padding:0}
+      header,footer {padding:.4rem 0}
+      h1 {font-size:2rem}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="byline"><strong>James N. Jean IV · Boston University</strong><small>M.S. Data Science · Expected May 2027</small></div>
+    <a href="/#readmission-review">Back to portfolio</a>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">Retrospective chart review</p>
+      <h1>Which queue finds more early returns?</h1>
+      <p class="description">Choose how many charts to review. Compare a ranking by prior inpatient stays with logistic regression. Both methods select the same number of charts.</p>
+    </div>
+    <p id="fallback" class="panel">The interactive results are unavailable. The study report below describes the comparison.</p>
+    <section class="panel" id="explorer" aria-label="Review capacity comparison" hidden>
+      <div class="top">
+        <fieldset>
+          <legend>Share of charts to review</legend>
+          <div class="choices">
+            <label><input name="budget" type="radio" value="5"><span>5%</span></label>
+            <label><input name="budget" type="radio" value="10" checked><span>10%</span></label>
+            <label><input name="budget" type="radio" value="20"><span>20%</span></label>
+            <label><input name="budget" type="radio" value="30"><span>30%</span></label>
+          </div>
+        </fieldset>
+        <p class="queue"><strong id="capacity"></strong> <span id="denominator"></span></p>
+      </div>
+      <div class="finding">
+        <h2 id="headline"></h2>
+        <p id="comparison"></p>
+      </div>
+      <figure>
+        <figcaption id="caption"></figcaption>
+        <div class="row" id="prior">
+          <div class="name"><h3>Prior inpatient count</h3><span class="rate"></span></div>
+          <div class="bar" aria-hidden="true"><span></span></div>
+          <div class="counts"><span></span><span></span></div>
+        </div>
+        <div class="row" id="model">
+          <div class="name"><h3>Logistic regression</h3><span class="rate"></span></div>
+          <div class="bar" aria-hidden="true"><span></span></div>
+          <div class="counts"><span></span><span></span></div>
+        </div>
+      </figure>
+      <p class="method">“Found” means a chart with a recorded return appears in the review queue. “Missed” means the chart falls outside that queue. The two queues can include different charts.</p>
+      <p class="sr" id="announcement" role="status" aria-atomic="true"></p>
+      <details>
+        <summary>Compare all four review budgets</summary>
+        <table>
+          <caption>Recorded early returns found at each review capacity</caption>
+          <thead><tr><th scope="col">Budget</th><th scope="col">Charts per queue</th><th scope="col">Prior stays</th><th scope="col">Logistic model</th></tr></thead>
+          <tbody id="records"></tbody>
+        </table>
+      </details>
+    </section>
+    <p class="limit"><strong>What this measures.</strong> The comparison uses one home discharge per person from the <a href="https://doi.org/10.24432/C5230J">UCI diabetes dataset</a> (1999–2008). At 10% capacity, the 95% interval for the difference in yield spans −0.44 to +2.40 percentage points. It counts recorded returns in under 30 days and cannot show whether reviewing a chart would change care or prevent a return.</p>
+  </main>
+  <footer>
+    <nav aria-label="Study materials">
+      <a href="https://github.com/S3R3Bii/project-portfolio/blob/main/projects/readmission-review/REPORT.md">Read the study report</a>
+      <a href="https://github.com/S3R3Bii/project-portfolio/tree/main/projects/readmission-review">View the code</a>
+    </nav>
+  </footer>
+</div>
+<script>
+(() => {
+  "use strict";
+  const data = {"n":13733,"positives":1053,"rows":[{"percent":5,"k":686,"prior":118,"util":129,"model":133},{"percent":10,"k":1373,"prior":212,"util":219,"model":226},{"percent":20,"k":2746,"prior":337,"util":349,"model":360},{"percent":30,"k":4119,"prior":423,"util":443,"model":469}]};
+  const byId = id => document.getElementById(id);
+  const radios = Array.from(document.querySelectorAll('input[name="budget"]'));
+  const integer = n => Number.isSafeInteger(n) && n >= 0;
+  if (!data || !integer(data.n) || data.n === 0 || !integer(data.positives) ||
+      data.positives > data.n || !Array.isArray(data.rows)) return;
+
+  const {n, positives} = data;
+  const rows = radios.map(input => data.rows.find(row => row && row.percent === Number(input.value)));
+  if (!rows.every(row => row && integer(row.k) && row.k <= n &&
+    [row.prior, row.model].every(x => integer(x) && x <= row.k && x <= positives &&
+      row.k - x <= n - positives))) return;
+
+  const count = new Intl.NumberFormat("en-US");
+  const fmt = n => count.format(n);
+  const pct = new Intl.NumberFormat("en-US", {
+    style:"percent", minimumFractionDigits:1, maximumFractionDigits:1
+  });
+  const quantity = (n, noun) => fmt(n) + " " + noun + (n === 1 ? "" : "s");
+  const entries = rows.map(row => {
+    const tr = document.createElement("tr");
+    [row.percent + "%", fmt(row.k), fmt(row.prior), fmt(row.model)].forEach((label, i) => {
+      const cell = document.createElement(i ? "td" : "th");
+      if (!i) cell.scope = "row";
+      cell.textContent = label;
+      tr.appendChild(cell);
+    });
+    byId("records").appendChild(tr);
+    return tr;
+  });
+
+  function draw(id, found) {
+    const group = byId(id);
+    const share = positives ? found / positives : 0;
+    group.querySelector(".rate").textContent = positives ? pct.format(share) + " found" : "No returns";
+    group.querySelector(".bar").hidden = positives === 0;
+    group.querySelector(".bar span").style.width = (share * 100) + "%";
+    const labels = group.querySelectorAll(".counts span");
+    labels[0].textContent = fmt(found) + " found";
+    labels[1].textContent = fmt(positives - found) + " missed";
+  }
+
+  function update(i) {
+    const {percent, k, prior, model} = rows[i];
+    const difference = model - prior;
+    const leader = difference > 0 ? "Logistic regression" : "Prior inpatient count";
+    const more = Math.abs(difference);
+    const headline = difference === 0
+      ? "Both queues find the same number of early returns."
+      : leader + " finds " + fmt(more) + " more early " + (more === 1 ? "return." : "returns.");
+    byId("capacity").textContent = quantity(k, "chart") + " per queue";
+    byId("denominator").textContent = "out of " + fmt(n) + " total";
+    byId("headline").textContent = headline;
+    byId("comparison").textContent = "At " + percent + "% capacity, the count ranking finds " +
+      fmt(prior) + " and the logistic model finds " + fmt(model) + ".";
+    byId("caption").textContent = positives
+      ? "Each bar represents all " + fmt(positives) + " recorded returns in under 30 days."
+      : "There were no recorded returns in under 30 days.";
+    draw("prior", prior);
+    draw("model", model);
+    entries.forEach((tr, index) => tr.classList.toggle("active", index === i));
+    byId("announcement").textContent = percent + "% capacity. " + quantity(k, "chart") +
+      " per queue. " + headline + " Prior inpatient count found " + fmt(prior) + ", missed " +
+      fmt(positives - prior) + ". Logistic regression found " + fmt(model) + ", missed " +
+      fmt(positives - model) + ".";
+  }
+
+  radios.forEach((input, i) => {
+    input.addEventListener("change", () => { if (input.checked) update(i); });
+  });
+  update(radios.findIndex(input => input.checked));
+  byId("fallback").hidden = true;
+  byId("explorer").hidden = false;
+})();
+</script>
+</body>
+</html>

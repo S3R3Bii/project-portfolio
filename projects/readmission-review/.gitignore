@@ -1,0 +1,11 @@
+*.zip
+diabetic_data.csv
+IDS_mapping.csv
+*.sqlite*
+*.parquet
+.env
+.venv/
+__pycache__/
+*.RData
+.Rhistory
+*.tmp

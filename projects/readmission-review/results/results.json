@@ -1,0 +1,149 @@
+{
+  "cohort": {
+    "source_rows": 101766,
+    "home_rows": 73244,
+    "unique_people": 54932,
+    "train": 41199,
+    "train_events": 3159,
+    "test": 13733,
+    "test_events": 1053
+  },
+  "queue": {
+    "n": 13733,
+    "positives": 1053,
+    "rows": [
+      {
+        "percent": 5,
+        "k": 686,
+        "prior": 118,
+        "util": 129,
+        "model": 133
+      },
+      {
+        "percent": 10,
+        "k": 1373,
+        "prior": 212,
+        "util": 219,
+        "model": 226
+      },
+      {
+        "percent": 20,
+        "k": 2746,
+        "prior": 337,
+        "util": 349,
+        "model": 360
+      },
+      {
+        "percent": 30,
+        "k": 4119,
+        "prior": 423,
+        "util": 443,
+        "model": 469
+      }
+    ]
+  },
+  "metrics": {
+    "prior": {
+      "auc": 0.5738737676040515,
+      "ap": 0.10597353656512733
+    },
+    "util": {
+      "auc": 0.5812076656451001,
+      "ap": 0.1159518024448572,
+      "brier": 0.06972644083588664,
+      "mean_prediction": 0.07674649428320592
+    },
+    "model": {
+      "auc": 0.6099882489866717,
+      "ap": 0.12911906696442826,
+      "brier": 0.0695809050223791,
+      "mean_prediction": 0.07671017095887794
+    },
+    "constant_brier": 0.07079731456070464
+  },
+  "overlap": {
+    "shared": 936,
+    "model_only_positives": 63,
+    "prior_only_positives": 49
+  },
+  "precision_difference_95": {
+    "model_minus_prior_pp": [
+      -0.43699927166788055,
+      2.4034959941733427
+    ],
+    "model_minus_util_pp": [
+      -0.8011653313911145,
+      1.7498179169701285
+    ]
+  },
+  "ties": {
+    "cutoff": 1,
+    "slots": 785,
+    "tied": 1412,
+    "above_events": 104,
+    "tied_events": 190,
+    "expected_events": 209.63031161473089
+  },
+  "calibration": [
+    {
+      "decile": 1,
+      "n": 1374,
+      "predicted": 0.041779491633950915,
+      "observed": 0.043668122270742356
+    },
+    {
+      "decile": 2,
+      "n": 1374,
+      "predicted": 0.05109054322690506,
+      "observed": 0.055312954876273655
+    },
+    {
+      "decile": 3,
+      "n": 1374,
+      "predicted": 0.05670923556182222,
+      "observed": 0.06259097525473072
+    },
+    {
+      "decile": 4,
+      "n": 1373,
+      "predicted": 0.061314865076501794,
+      "observed": 0.05753823743627094
+    },
+    {
+      "decile": 5,
+      "n": 1373,
+      "predicted": 0.06590190126512276,
+      "observed": 0.06627822286962855
+    },
+    {
+      "decile": 6,
+      "n": 1373,
+      "predicted": 0.07102959238114762,
+      "observed": 0.061908230152949745
+    },
+    {
+      "decile": 7,
+      "n": 1373,
+      "predicted": 0.07688413095076523,
+      "observed": 0.07793153678077203
+    },
+    {
+      "decile": 8,
+      "n": 1373,
+      "predicted": 0.08445376609606996,
+      "observed": 0.07938820101966497
+    },
+    {
+      "decile": 9,
+      "n": 1373,
+      "predicted": 0.1000760509326584,
+      "observed": 0.09759650400582666
+    },
+    {
+      "decile": 10,
+      "n": 1373,
+      "predicted": 0.15792080052097607,
+      "observed": 0.16460305899490169
+    }
+  ]
+}

@@ -6,6 +6,14 @@ I build analytical tools and applications that make complex work easier to inspe
 
 [Professional profile](https://github.com/S3R3Bii) · [Publications](https://github.com/S3R3Bii/S3R3Bii/blob/main/PUBLICATIONS.md) · [Interactive portfolio](https://james-jean-data-science.s3r3bii.chatgpt.site)
 
+## Clinical analytics · Choosing charts for review
+
+A team can review one in ten discharge charts. Does a model using 13 inputs find more early returns than a simple count of prior stays? At the same review budget the model found **226 vs. 212** in 13,733 held-out records. The uncertainty interval includes zero. I would test the ranking on later discharges before changing the workflow.
+
+[Interactive comparison](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/readmission-review/index.html) · [Full study](projects/readmission-review/REPORT.md) · [SQL, Python, R and JavaScript](projects/readmission-review)
+
+<a href="projects/readmission-review/REPORT.md"><img src="projects/readmission-review/results/review-yield.png" width="680" alt="Reviewing 1,373 charts from each list finds 212 early returns using prior stays, 219 using visit counts and 226 using the full model."></a>
+
 ## Featured study: Doppler geolocation
 
 **From a passing aircraft's sound to constraints on the recording location.** I connected 62 measured harmonic-spacing observations with public flight trajectories and a three-dimensional acoustic propagation model in an independent, AI-assisted study.
