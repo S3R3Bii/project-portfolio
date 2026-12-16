@@ -1,0 +1,3 @@
+feature,odds_ratio,ci_low,ci_high
+Black patients,0.46,0.22,0.96
+Most deprived areas (ADI quartile 4),2.32,1.10,4.91

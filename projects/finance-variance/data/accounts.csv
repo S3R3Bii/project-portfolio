@@ -1,0 +1,6 @@
+account_id,account_name,account_type,polarity
+REV,Revenue,revenue,1
+MAT,Materials,expense,-1
+LAB,Labor,expense,-1
+LOG,Logistics,expense,-1
+OVH,Overhead,expense,-1
