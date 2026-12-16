@@ -62,74 +62,258 @@ def charts():
     ax.invert_yaxis();ax.tick_params(axis='y',labelsize=8);ax.grid(axis='x',alpha=.15);fig.tight_layout();save(fig,'confusion_pairs')
 
 def paper():
-    styles=getSampleStyleSheet()
-    styles.add(ParagraphStyle(name='TitleAtlas',fontName='Helvetica-Bold',fontSize=27,leading=31,textColor=colors.HexColor(NAVY),spaceAfter=14))
-    styles.add(ParagraphStyle(name='HAtlas',fontName='Helvetica-Bold',fontSize=18,leading=22,textColor=colors.HexColor(NAVY),spaceAfter=12))
-    styles.add(ParagraphStyle(name='BodyAtlas',fontName='Helvetica',fontSize=10,leading=14,spaceAfter=9,textColor=colors.HexColor(NAVY)))
-    styles.add(ParagraphStyle(name='CaptionAtlas',fontName='Helvetica',fontSize=8,leading=11,spaceAfter=10,textColor=colors.HexColor(GRAY)))
-    styles.add(ParagraphStyle(name='CodeAtlas',fontName='Courier',fontSize=8,leading=12,spaceAfter=10))
-    story=[]; narrative=[]
-    def para(text,kind='BodyAtlas'):
-        narrative.append(re.sub('<[^>]+>','',text));story.append(Paragraph(text,styles[kind]))
-    def title(text):para(text,'HAtlas')
-    def fig(name,caption,width=498):
-        path=FIG/f'{name}.png';w,h=PILImage.open(path).size;story.append(Image(str(path),width=width,height=width*h/w));para(caption,'CaptionAtlas')
-    def table(rows,widths):
-        body=[[Paragraph(str(c),styles['CaptionAtlas']) for c in row] for row in rows]
-        t=Table(body,colWidths=widths,hAlign='LEFT');t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#e9f1f3')),('LINEBELOW',(0,0),(-1,0),.7,colors.HexColor(BLUE)),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),7),('RIGHTPADDING',(0,0),(-1,-1),7),('TOPPADDING',(0,0),(-1,-1),5),('BOTTOMPADDING',(0,0),(-1,-1),1),('LINEBELOW',(0,1),(-1,-1),.3,colors.HexColor('#dbe4e7'))]));story.append(t);story.append(Spacer(1,10))
-    def page():story.append(PageBreak())
-    para('BANKING INTENT ATLAS','CaptionAtlas');para('Knowing when an NLP router<br/>should defer','TitleAtlas')
-    para('James N. Jean IV | Independent portfolio engineering study | November 13, 2026<br/>Substantial ChatGPT Codex assistance; local CPU inference; no paid inference service.','CaptionAtlas')
-    para('<b>Executive summary.</b> A fixed pretrained sentence encoder improved top-1 banking-intent accuracy from <b>86.8% to 91.7%</b> on 3,080 official BANKING77 test queries. Both classifiers were trained on the same 6,958-row fitting partition. A separate policy split selected the encoder pipeline before test scoring. [1, 2]')
-    para('At its frozen 0.66 confidence threshold, the selected pipeline accepted <b>2,755 queries (89.4%)</b> and referred 325 for human review. It made 96 errors among accepted queries: <b>3.5%</b>, with a 95% Wilson interval of <b>2.9%-4.2%</b>. This is offline benchmark evidence, not a deployment guarantee.')
-    fig('risk_coverage','Figure 1. Test-set coverage/error curves are descriptive. Filled points are policies frozen on a separate split. The 5% line is an illustrative design target; thresholds were not retuned on this curve.')
-    para('<b>Recommendation.</b> Use the encoder pipeline as the stronger candidate for a supervised intent-suggestion pilot. Retain human review and a separate domain check: it confidently accepted 2 of 12 synthetic non-banking probes. No banking action should be automated from this study.')
-    page(); title('1. Keep the evidence streams separate')
-    para('BANKING77 provides English online-banking queries labeled with 77 intents. Its official training/test split supplies a useful constrained benchmark, but it has no customer identifiers, timestamps or live operational outcomes. This study preserves all official test rows for its primary comparison. [1]')
-    fig('data_flow','Figure 2. The three lower boxes partition the 9,941 eligible training rows. The official test set is a separate cohort, not the next stage of that training funnel.')
-    table([['Audit item','Observed result'],['Official source rows','10,003 training; 3,080 test'],['Training rows removed','62 in total; including 29 rows sharing a normalized text fingerprint with test'],['Other training exclusions','Conflicting-label fingerprint groups removed; remaining duplicate fingerprints retain their first row'],['Final partitions','6,958 fitting / 1,491 calibration / 1,492 policy / 3,080 test'],['Test duplicates','4 repeated normalized-text rows; 1 conflicting-label fingerprint group'],['Independent verification','35 source, partition, count, F1, interval, threshold and SQL checks passed']],[170,328])
-    para('The fingerprint uses NFKC normalization, case-folding and alphanumeric characters. It removes exact-normalized overlap, not semantic paraphrases. A post hoc sensitivity check deduplicated test text and removed conflicting-label groups: 3,075 queries remained, with 91.74% encoder accuracy versus the primary 91.72%. This diagnostic did not change the model or policy.')
-    page(); title('2. Compare two complete, fixed pipelines')
-    fig('model_comparison','Figure 3. Full-test top-1 accuracy; error bars are 95% Wilson intervals over query rows. The majority-class reference is selected from the fitting split.')
-    table([['Pipeline','Accuracy','Macro-F1','Top-3 recall','Test NLL'],['TF-IDF + logistic',f"{M['lexical']['accuracy']:.2%}",f"{M['lexical']['macro_f1']:.4f}",f"{M['lexical']['top3']:.2%}",f"{M['lexical']['nll']:.4f}"],['Frozen MiniLM + logistic',f"{M['semantic']['accuracy']:.2%}",f"{M['semantic']['macro_f1']:.4f}",f"{M['semantic']['top3']:.2%}",f"{M['semantic']['nll']:.4f}"]],[174,81,81,81,81])
-    diff=M['paired_accuracy_difference'];lo,hi=diff['bootstrap_ci95']
-    para(f"The encoder advantage was <b>{diff['semantic_minus_lexical']*100:.2f} percentage points</b>; a paired 2,000-resample query bootstrap gave a 95% interval of <b>{lo*100:.2f}-{hi*100:.2f} points</b>. The interval conditions on these two trained pipelines and the fixed test set; it does not include training-seed variation or future customer drift.")
-    para('<b>Lexical representation.</b> TF-IDF uses word unigrams/bigrams, sublinear term frequency, min_df=2, up to 30,000 features and L2 normalization. The vocabulary and IDF are learned only from the fitting split. Negation and other stopwords are retained.')
-    para('<b>Semantic representation.</b> The author-published all-MiniLM-L6-v2 ONNX model maps each query to a 384-dimensional vector. Attention-mask mean pooling and L2 normalization follow the model card. No query reached the 256-wordpiece limit. The encoder is frozen; only the downstream classifier is trained. [2]')
-    para('Both classifiers use L2 logistic regression with C=4, lbfgs and a 1,000-iteration cap; both converged before the cap. These are fixed engineering settings, not tuned optima. Equal C does not imply equal effective regularization across feature spaces.')
-    page(); title('3. Turn confidence into a review policy')
-    para('A single temperature per model minimizes negative log likelihood on the 1,491-row calibration split. The separate 1,492-row policy split considers confidence cutoffs from 0.00 to 0.99. An eligible cutoff must accept at least 200 queries and have a two-sided 95% Wilson upper error bound at or below 5%. Among eligible cutoffs, choose greatest coverage. [3]')
-    table([['Frozen policy','TF-IDF','MiniLM'],['Temperature',f"{L['models']['lexical']['temperature']:.4f}",f"{L['models']['semantic']['temperature']:.4f}"],['Confidence cutoff','0.88','0.66'],['Policy-split coverage','67.7%','89.7%'],['Test accepted / errors','2,151 / 54','2,755 / 96'],['Test referred to review','929 (30.2%)','325 (10.6%)'],['Accepted error, 95% interval','2.51% (1.93%-3.26%)','3.48% (2.86%-4.24%)']],[218,140,140])
-    fig('reliability','Figure 4. Final-test reliability after temperature calibration. Ten equal-width bins; sparse low-confidence bins can fluctuate. ECE is 0.0143 for TF-IDF and 0.0129 for MiniLM, not a universal confidence guarantee.')
-    para('The encoder offers more coverage at its own qualifying threshold, while the lexical policy has fewer accepted errors. This is a workload/risk tradeoff, not a claim that the encoder dominates every operating point. The policy-split bound is a selection heuristic; the independent test evaluates the frozen choice.')
-    page(); title('4. Inspect failures, including confident ones')
-    fig('confusion_pairs','Figure 5. Six most frequent wrong-label pairs for the selected encoder over all 3,080 test queries. Similar banking concepts remain separable labels in this benchmark.')
-    para('Errors such as card arrival versus delivery estimate and declined transfer versus declined card payment show why a useful system should expose alternatives instead of treating the top label as ground truth. The explorer retains top-three alternatives and distinguishes accepted mistakes from referred cases.')
-    probes=json.loads((O/'ood_probes.json').read_text());bad=[p for p in probes if p['model']=='semantic' and p['accepted']]
-    table([['Synthetic out-of-domain probe','Predicted intent','Confidence']]+[[html.escape(p['text']),p['prediction'].replace('_',' '),f"{p['confidence']:.1%}"] for p in bad],[235,190,73])
-    para('All 12 non-banking probes were declared before evaluation. The lexical policy accepted none; the encoder accepted the two above. This tiny authored challenge set is not an estimate of real-world out-of-domain error. It demonstrates a concrete failure of relying on maximum class probability as a domain detector.')
-    para('<b>Practical implication.</b> A proposed pilot needs an explicit supported-intent/domain gate, a human escalation path and monitoring of novel requests. Building and validating such a gate is a next experiment, not a feature claimed by this release.')
-    page(); title('5. Engineering that can be inspected')
-    para('The project runs locally in Python. Pinned public-source URLs and SHA-256 hashes identify the dataset, tokenizer and ONNX weights. The source manifest, split manifest, protocol and policy lock preserve the order of decisions. No external model API receives query text.')
-    story.append(Preformatted('python fetch_sources.py\npython pipeline.py prepare\npython pipeline.py train\npython pipeline.py evaluate\npython audit.py\npython build_artifacts.py\npython pipeline.py predict --text "My card has not arrived yet"',styles['CodeAtlas']))
-    para('A SQLite database contains one query record per retained source row and one prediction per query/model. Unique indexes and explicit joins make the test grain inspectable. Public prediction CSVs contain IDs, labels, probabilities and text fingerprints; the small browser example set is drawn from the licensed benchmark.')
-    table([['Independent check','Result'],['Source and version hashes','All retained input files, protocol, split and policy hashes matched'],['Split isolation','No normalized text fingerprint crossed fit, calibration, policy or test'],['Metric reconstruction','Manual class-wise F1, correctness counts and Wilson bounds agree with saved results'],['SQL reconciliation','6,160 model/query predictions; joins preserve rows and include official test only'],['Threshold boundaries','0 accepts all 3,080 queries; 1.01 accepts none for each pipeline'],['Saved artifacts','The browser replays saved decisions; the local CLI performs fresh inference']],[185,313])
-    para('The encoder computed 13,021 query vectors in 22.5 seconds in this run, using ONNX Runtime CPU execution with four intra-op threads. This is a single local execution observation, not a controlled speed comparison or service-level guarantee. Package versions are pinned in requirements.txt and recorded in environment.json.')
-    para('James defined the portfolio objective; ChatGPT Codex substantially assisted protocol design, implementation, execution, verification, writing and presentation. This is new independent portfolio work, not prior professional NLP tenure.')
-    page(); title('6. Limits and the next defensible experiment')
-    para('<b>What the evidence establishes.</b> Two executed pipelines, a separately selected referral policy, and independently checked outcomes on a fixed 77-intent English benchmark. The selected encoder is a stronger candidate for a supervised pilot under the stated illustrative error target.')
-    para('<b>What remains unverified.</b> New customers, different institutions, multilingual messages, evolving intent definitions, adversarial inputs, semantically repeated customers, privacy-sensitive production text and deployment costs. No temporal or customer-group holdout is possible with the provided fields. Exact-normalized deduplication does not remove all paraphrases. The fixed pretrained encoder may have encountered related material during pretraining; this cannot be ruled out from the model card.')
-    para('<b>Statistical limits.</b> The test contains four repeated normalized-text rows and one conflicting-label group. A deduplicated/unambiguous sensitivity check is reported separately. Row-level intervals condition on the benchmark and may understate uncertainty from latent grouping. The calibration diagnostic and authored OOD probes do not establish universal reliability or safety.')
-    para('<b>Next experiment.</b> Obtain a permitted, genuinely new institution/time-period sample; define intended intents and unknown categories before annotation; compare the frozen baseline with an explicit domain-rejection model. Measure accepted-intent error, unknown-query rejection and human review time prospectively. Set tolerances with the team that bears the error cost. Do not infer cost savings from benchmark coverage alone.')
-    title('Sources and reproducibility')
-    para('[1] Casanueva, I., Temcinas, T., Gerz, D., Henderson, M., and Vulic, I. (2020). Efficient Intent Detection with Dual Sentence Encoders. NLP4ConvAI. BANKING77 dataset, CC BY 4.0.<br/><link href="https://aclanthology.org/2020.nlp4convai-1.5/">aclanthology.org/2020.nlp4convai-1.5/</link><br/><link href="https://github.com/PolyAI-LDN/task-specific-datasets">github.com/PolyAI-LDN/task-specific-datasets</link>','CaptionAtlas')
-    para('[2] Sentence Transformers. all-MiniLM-L6-v2 model card and ONNX weights, Apache-2.0. Pinned revision and file hashes are retained in source_manifest.json.<br/><link href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">huggingface.co/sentence-transformers/all-MiniLM-L6-v2</link>','CaptionAtlas')
-    para('[3] Guo, C., Pleiss, G., Sun, Y., and Weinberger, K. Q. (2017). On Calibration of Modern Neural Networks. ICML. Temperature-scaling motivation; this implementation fits only one scalar per pipeline.<br/><link href="https://proceedings.mlr.press/v70/guo17a.html">proceedings.mlr.press/v70/guo17a.html</link>','CaptionAtlas')
-    para('Primary project evidence: PROTOCOL.md; source_manifest.json; split_manifest.csv; policy_lock.json; predictions.csv; metrics.json; independent_audit.json; queries.sql. Source code and reproducibility instructions are included in the portfolio repository.','CaptionAtlas')
-    def footer(canvas,doc):
-        canvas.setStrokeColor(colors.HexColor('#dbe4e7'));canvas.line(45,37,567,37);canvas.setFont('Helvetica',8);canvas.setFillColor(colors.HexColor(GRAY));canvas.drawString(45,24,'BANKING INTENT ATLAS  /  Independent, AI-assisted benchmark study');canvas.drawRightString(567,24,str(doc.page))
-    SimpleDocTemplate(str(WEB/'Banking_Intent_Atlas.pdf'),pagesize=(612,792),rightMargin=57,leftMargin=57,topMargin=45,bottomMargin=52,title='Banking Intent Atlas: Knowing when an NLP router should defer',author='James N. Jean IV; AI-assisted implementation').build(story,onFirstPage=footer,onLaterPages=footer)
-    (O/'paper_text.md').write_text('\n\n'.join(narrative),encoding='utf-8')
+    """Typeset the saved results and export the same text, tables and links as Markdown."""
+    from reportlab import rl_config
+    from reportlab.pdfgen.canvas import Canvas
+
+    ink = colors.HexColor(NAVY)
+    teal = colors.HexColor("#115B71")
+    muted = colors.HexColor("#405B68")
+    tint = colors.HexColor("#EAF3F5")
+    hairline = colors.HexColor("#C8D8DD")
+    left, width = 50, 512
+    pages, narrative = [], []
+
+    def style(name, size, leading, face="Helvetica", color=ink, alignment=0):
+        return ParagraphStyle(name=name, fontName=face, fontSize=size, leading=leading,
+                              textColor=color, alignment=alignment)
+    body = style("Body", 10.9, 14.7)
+    large = style("Lead", 12, 16.2)
+    note = style("Note", 9.5, 12.6, color=muted)
+    heading = style("Heading", 13.4, 16.2, "Helvetica-Bold", teal)
+    title = style("Title", 23, 27.2, "Helvetica-Bold")
+    code_style = style("Code", 9.5, 12.3, "Courier")
+    repo = "https://github.com/S3R3Bii/project-portfolio/tree/main/projects/banking-intent-atlas"
+
+    def link(url, label):
+        return f'<link href="{url}" color="#115B71"><u>{label}</u></link>'
+
+    def markdown(text):
+        text = re.sub(r'<link href="([^"]+)"[^>]*><u>(.*?)</u></link>', r'[\2](\1)', text)
+        return html.unescape(text.replace("<b>", "**").replace("</b>", "**"))
+
+    def add(item, gap):
+        pages[-1][1].append((item, gap))
+
+    def paragraph(text, fmt=body, gap=8):
+        narrative.append(markdown(text))
+        add(Paragraph(text, fmt), gap)
+
+    def start(section, label):
+        pages.append((section, []))
+        narrative.append(("# Banking Intent Atlas | " if len(pages) == 1 else "## ") + label)
+        add(Paragraph(label, title), 0)
+
+    def subhead(text):
+        narrative.append("### " + text)
+        add(Paragraph(text, heading), 12)
+
+    def commands(lines):
+        narrative.append("```sh\n" + lines + "\n```")
+        add(Preformatted(lines, code_style), 7)
+
+    def figure(name, caption, size=480):
+        path = FIG / f"{name}.png"
+        if not path.exists():
+            path = WEB / f"{name}.webp"
+        with PILImage.open(path) as source:
+            w, h = source.size
+        picture = Image(str(path), width=size, height=size*h/w)
+        add(picture, 8)
+        narrative.append(f"![{caption}](../showcase/{name}.webp)")
+        add(Paragraph(caption, note), 5)
+
+    def table(rows, widths, numeric=False):
+        # Every table has a text equivalent in the companion export.
+        assert sum(widths) == width
+        for i, row in enumerate(rows):
+            narrative.append(("\n" if i == 0 else "") + "| " + " | ".join(row) + " |")
+            if i == 0:
+                narrative.append("|" + "---|"*len(row))
+        narrative.append("")
+        cells = []
+        for i, row in enumerate(rows):
+            cells.append([
+                Paragraph(html.escape(value), style(
+                    "Cell", 9.55, 12.2, "Helvetica-Bold" if not i or not j else "Helvetica",
+                    colors.white if not i else ink, 2 if numeric and j else 0))
+                for j, value in enumerate(row)])
+        item = Table(cells, colWidths=widths)
+        item.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), ink),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [tint, colors.white]),
+            ("LINEBELOW", (0, -1), (-1, -1), .6, hairline),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ]))
+        add(item, 10)
+
+    names = ("lexical", "semantic")
+    lexical, semantic = (M[k] for k in names)
+    tf, mini = (M[k]["referral"] for k in names)
+    locked = L["models"]
+    diff = M["paired_accuracy_difference"]
+    low, high = diff["bootstrap_ci95"]
+    training = json.loads((O / "training.json").read_text(encoding="utf-8"))
+    probes = json.loads((O / "ood_probes.json").read_text(encoding="utf-8"))
+    accepted_probes = [p for p in probes if p["model"] == "semantic" and p["accepted"]]
+    labels = ("TF-IDF", "MiniLM")
+
+    start("Routing decision", "When should support review a request?")
+    paragraph("James N. Jean IV   /   Independent study   /   November 13, 2026   /   Substantial ChatGPT Codex assistance", note)
+    paragraph(f"Test MiniLM as a second opinion for support agents. On {semantic['n']:,} banking requests, it sent "
+              f"<b>{tf['reviewed']-mini['reviewed']:,} fewer requests</b> to manual review than a word-based classifier. "
+              f"It also let <b>{mini['errors']-tf['errors']} more wrong labels</b> through. A wrong queue can mean another transfer for the customer.", large)
+    paragraph("Each model picks the most likely reason for contact. If its confidence meets its own cutoff, it suggests that label. Otherwise, it asks a person to classify the request. Both cutoffs were fixed before testing.")
+    table([["Official BANKING77 test [1]", "TF-IDF", "MiniLM"],
+           ["Confidence cutoff"] + [f"{r['threshold']:.2f}" for r in (tf, mini)],
+           ["Requests given a label"] + [f"{r['accepted']:,} ({r['coverage']:.1%})" for r in (tf, mini)],
+           ["Sent to a person"] + [f"{r['reviewed']:,} ({1-r['coverage']:.1%})" for r in (tf, mini)],
+           ["Wrong among labeled"] + [f"{r['errors']} ({r['error_rate']:.2%})" for r in (tf, mini)],
+           ["95% Wilson interval for that error rate"] +
+           [f"{r['error_ci95'][0]:.2%} to {r['error_ci95'][1]:.2%}" for r in (tf, mini)]],
+          [230, 141, 141], True)
+    paragraph("MiniLM made 96 mistakes among 2,755 suggestions. The 325 referrals are outside that denominator. The study never observed how a human would resolve them.", note)
+    figure("risk_coverage", "Figure 1. Each dot marks a cutoff chosen on separate data. The curves show other possible trade-offs on this test. The dashed line marks the study's illustrative error target.", 450)
+    paragraph("<b>Keep agents in control.</b> MiniLM even accepted a question about photosynthesis. Test a separate screen for requests outside banking before relying on any suggested route.")
+
+    start("Sample and safeguards", "Which requests entered the test?")
+    paragraph("BANKING77 contains English online-banking questions with 77 possible reasons for contact. A row is one labeled request. The data cannot tell us whether two requests came from the same person or how far apart they occurred. [1]", large)
+    figure("data_flow", "Figure 2. The three lower groups come from the eligible training rows. All official test requests stayed separate. Only their text fingerprints were used to check overlap before scoring.")
+    subhead("Remove matching training text before fitting")
+    paragraph(f"The text audit excluded {A['training_rows_removed_total']} of {A['raw_train']:,} training rows. "
+              f"Of these, {A['training_rows_overlapping_test']} matched official test text. The filter also dropped groups with conflicting training labels and kept the first copy of other duplicates.")
+    paragraph("For each fingerprint, the code standardized Unicode text with NFKC, folded letter case and kept only letters and digits. This catches differences such as punctuation. A paraphrase can still look like a new request.")
+    subhead("Keep each decision on a separate set of examples")
+    paragraph("The split preserved the mix of labels using seed 1729. Of 9,941 eligible requests, 6,958 trained the classifiers, 1,491 calibrated confidence and 1,492 determined when to refer. No fingerprint crossed partitions or appeared in both training and test.")
+    subhead("Check whether repeated test questions matter")
+    sensitivity = V["models"]["semantic"]["posthoc_unique_unambiguous_test_sensitivity"]
+    paragraph(f"The official test included {A['test_duplicate_rows']} repeated rows and one fingerprint with conflicting labels. A later check removed conflicting groups and kept one copy of other texts. MiniLM got {sensitivity['correct']:,} of {sensitivity['n']:,} correct ({sensitivity['accuracy']:.2%}), close to {semantic['accuracy']:.2%} on the full test. This check did not change the policy.")
+
+    start("Full test", "MiniLM chose the right label more often")
+    paragraph(f"With a label required for every request, MiniLM got {semantic['correct']:,} right and TF-IDF got {lexical['correct']:,} right. "
+              f"The gap was <b>{100*diff['semantic_minus_lexical']:.2f} percentage points</b>. This comparison includes the requests that either model would later refer.", large)
+    figure("model_comparison", "Figure 3. First-choice accuracy on all 3,080 requests. The reference always predicts the most common training label. Short lines at the ends of the two classifier bars mark 95% Wilson intervals.", 470)
+    table([["Classifier", "Correct", "Accuracy", "Macro F1", "Top three", "Log loss"]] +
+          [[name, f"{model['correct']:,}", f"{model['accuracy']:.2%}", f"{model['macro_f1']:.4f}",
+            f"{model['top3']:.2%}", f"{model['nll']:.4f}"] for name, model in zip(labels, (lexical, semantic))],
+          [97, 77, 85, 85, 84, 84], True)
+    paragraph("Macro F1 averages each label's balance of precision and recall, giving every label equal weight. Top three counts requests whose correct label appeared in the first three guesses. Log loss penalizes confident errors. Lower is better.", note)
+    paragraph(f"Resampling the same request rows for both models {diff['replicates']:,} times gave a paired 95% interval of "
+              f"<b>{low*100:.2f} to {high*100:.2f} points</b> for MiniLM's advantage. It describes these fitted models and omits changes from retraining, customer clustering or future shifts in demand.")
+    subhead("What changed between classifiers?")
+    paragraph("<b>TF-IDF</b> weights words and pairs of words by their frequency within and across requests. The vocabulary came from the fitting set alone. The model kept negations, used logarithmic term counts and required a term to appear in at least two requests, with a 30,000-feature cap.")
+    paragraph("<b>MiniLM</b> encodes the whole sentence into 384 numbers. The pretrained encoder stayed fixed. The ONNX implementation averages token vectors excluding padding and limits text to 256 wordpieces. Both pipelines normalize their vectors to unit length. [2]")
+
+    start("Review policy", "How did 0.66 become the cutoff?")
+    paragraph("The rule favored the cutoff that labeled the most requests on a separate set of 1,492 examples while allowing for uncertainty about errors. No official test outcome entered the choice.", large)
+    paragraph("First, each model used 1,491 different examples to fit one number called a temperature. Dividing its scores by that number changes confidence while preserving the order of the labels. The fit minimized log loss. [3]")
+    paragraph("The next step tested cutoffs from 0.00 to 0.99 in steps of 0.01. To qualify, at least 200 requests had to receive a label and the upper end of the two-sided 95% Wilson interval for errors among those labels had to stay at or below 5%.")
+    table([["Before test scoring", "TF-IDF", "MiniLM"],
+           ["Fitted temperature"] + [f"{locked[k]['temperature']:.4f}" for k in names],
+           ["Selected cutoff"] + [f"{locked[k]['threshold']:.2f}" for k in names],
+           ["Policy requests labeled"] + [f"{locked[k]['policy']['accepted']:,} ({locked[k]['policy']['coverage']:.1%})" for k in names],
+           ["Wrong labels on policy set"] + [str(locked[k]["policy"]["errors"]) for k in names],
+           ["Upper limit of error interval"] + [f"{locked[k]['policy']['error_ci95'][1]:.2%}" for k in names]],
+          [230, 141, 141], True)
+    paragraph("Within a model, the rule picked the greatest qualifying coverage, breaking ties with the higher cutoff. Between models it favored greater coverage, then macro F1. MiniLM won on coverage. The 5% target was illustrative. Selecting from many cutoffs cannot guarantee that rate on new requests.")
+    figure("reliability", f"Figure 4. Each point compares mean confidence and observed accuracy within one of ten equal-width test bins. Few examples can make a bin unstable. The count-weighted mean absolute gap was {lexical['ece10']:.4f} for TF-IDF and {semantic['ece10']:.4f} for MiniLM. These averages can hide individual mistakes.", 445)
+
+    start("Failures", "A confident label for photosynthesis")
+    paragraph("The classifier must choose from banking labels. Its highest probability can be large even when none of those labels fits. MiniLM accepted these two questions from a set of 12 hand-written challenges.", large)
+    table([["Non-banking question", "Suggested label", "Confidence"]] +
+          [[p["text"], p["prediction"].replace("_", " "), f"{p['confidence']:.1%}"] for p in accepted_probes],
+          [242, 181, 89])
+    paragraph("Both scores exceeded MiniLM's 0.66 cutoff. TF-IDF referred all 12 questions. The prompts were chosen before evaluation to look for failures. They cannot tell a supervisor how often non-banking requests arrive or how often either system will accept them.")
+    subhead("An in-scope question can still reach the wrong queue")
+    figure("confusion_pairs", "Figure 5. Each row runs from the benchmark label to MiniLM's first choice. Counts cover all 3,080 test requests before referral. These six pairs include errors a referral might catch.", 474)
+    paragraph("Six questions about declined transfers were classified as declined card payments. Five about card arrival were classified as requests for a delivery estimate. An agent would need to read the request to distinguish these cases.")
+    paragraph("<b>Proposed check.</b> Show the agent the leading alternatives and let the agent override the suggestion. Separately test whether a screen for unsupported requests catches questions like the two above. Neither control has been evaluated here.")
+
+    start("Verification", "Trace a decision back to the saved rows")
+    paragraph(f"Start in projects/banking-intent-atlas in the {link(repo, 'portfolio repository')}. The public files include two predictions per test request. Their row identifiers let a reviewer compare both models on exactly the same questions.", large)
+    subhead("Check the release without retraining")
+    commands("node test_ui.mjs\npython -m http.server 8000 --bind 127.0.0.1 --directory showcase")
+    paragraph("Node checks counts and interface events. The second command serves the explorer at http://127.0.0.1:8000/. It replays saved decisions and selected licensed examples.")
+    table([["Evidence in outputs/", "What the record establishes"],
+           ["split_manifest.csv.gz", "Row identity, partition and normalized fingerprint for each retained request."],
+           ["predictions.csv.gz", "6,160 model and request pairs with labels, confidence and referral flags. No message text."],
+           ["policy_lock.json and metrics.json", "The model and cutoffs were locked before test scoring. The paired comparison uses bootstrap seed 1730."],
+           ["independent_audit.json", f"All {len(V['checks'])} checks passed, including joins to the test rows, F1 and interval calculations, and source hashes."]],
+          [189, 323])
+    paragraph("The audit uses separate Python and SQLite checks. At cutoff 0 both models accept all 3,080 test requests. At 1.01 both accept none. The file compressed_evidence.json records hashes of the original CSVs.", note)
+    subhead("Refit both models in a new directory")
+    paragraph("Activate Python 3.12 and choose a new output folder. The helper downloads public inputs, fits on CPU, scores, audits and builds reports. The last command classifies text locally. No paid inference service is needed.")
+    commands('python -m pip install -r requirements.txt\npython reproduce.py --output ../banking-intent-reproduction\ncd ../banking-intent-reproduction\npython pipeline.py predict --text "My card has not arrived yet"')
+    paragraph(f"Both classifiers used L2 logistic regression with C = 4, the lbfgs solver and a 1,000-iteration cap. TF-IDF took {training['lexical']['iterations']} iterations and MiniLM took {training['semantic']['iterations']}. The fixed penalty can act differently across feature sets.")
+    paragraph("The original run reported 13,021 vectors in 22.5 seconds with four CPU threads and no rows at the token limit. The public files omit that timing log. Treat this as a single reported run. The release review checked the stages separately without a second full run of the wrapper.", note)
+
+    start("Next decision", "What would justify a routing pilot?")
+    paragraph("With MiniLM, 325 requests went to review, compared with 929 for TF-IDF. A shorter queue would help only if the extra work from incorrect routes stayed manageable. The benchmark records neither staff time nor rerouting costs.", large)
+    subhead("Proposed pilot with an agent confirming each route")
+    paragraph("<b>Define the boundary first.</b> Agree which requests belong in each queue and which should be marked unsupported. Record the maximum tolerable error rate and available review capacity before seeing results.")
+    paragraph("<b>Collect new evidence.</b> With permission, sample a later period or a different institution. Have staff label requests independently of the suggestions. Compare the two fixed policies and a separate screen for unsupported requests on those same messages.")
+    paragraph("<b>Decide what would change the recommendation.</b> Track wrong labels among suggestions, unsupported requests that pass the screen and time spent reviewing or rerouting requests. If a reduction in review work comes at an unacceptable cost in wrong routes, retain human classification.")
+    subhead("Where the benchmark stops")
+    paragraph("No timestamps, customer groups or institution identifiers support a test across time or customers. Exposure to related text during pretraining cannot be excluded. Other languages, changing queues, adversarial messages, live privacy safeguards and deployment costs remain untested. The study supports no automated banking action or claim of realized savings.")
+    subhead("Sources and credits")
+    paragraph("[1] Casanueva et al. (2020). " + link("https://aclanthology.org/2020.nlp4convai-1.5/", "Efficient Intent Detection with Dual Sentence Encoders") +
+              ". " + link("https://github.com/PolyAI-LDN/task-specific-datasets", "PolyAI BANKING77") +
+              ", CC BY 4.0. The examples, original labels and derived results use this source. Page 2 documents training exclusions. The authors have not endorsed the study.", note)
+    paragraph("[2] Sentence Transformers. " + link("https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2", "all-MiniLM-L6-v2 model card and ONNX weights") +
+              ", Apache 2.0. Model weights are downloaded separately. The source manifest records dataset and model revisions and SHA-256 hashes.", note)
+    paragraph("[3] Guo, Pleiss, Sun and Weinberger (2017). " + link("https://proceedings.mlr.press/v70/guo17a.html", "On Calibration of Modern Neural Networks") +
+              ". ICML. The calibration step follows the paper's temperature scaling approach.", note)
+    paragraph("James N. Jean IV defined the portfolio objective. ChatGPT Codex substantially assisted protocol design, implementation, execution, verification, writing and presentation. This independent portfolio study makes no claim of professional NLP tenure or a new method. Original work follows the portfolio's copyright terms. Third-party rights remain with their owners.", note)
+
+    # Keep each argument on one page. Fail visibly if a later edit exceeds the text area.
+    # Binary PDF streams also reduce exposure to newline conversion on Windows checkouts.
+    prior_encoding = rl_config.useA85
+    try:
+        rl_config.useA85 = 0
+        pdf = Canvas(str(WEB / "Banking_Intent_Atlas.pdf"), pagesize=(612, 792),
+                     pageCompression=1)
+        pdf.setTitle("Banking Intent Atlas | When should support review a request?")
+        pdf.setAuthor("James N. Jean IV")
+        pdf.setSubject("Supervised routing of English support requests on BANKING77")
+        for number, (section, items) in enumerate(pages, 1):
+            pdf.setFillColor(teal)
+            pdf.rect(left, 750, 4, 12, fill=1, stroke=0)
+            pdf.setFont("Helvetica-Bold", 9.6)
+            pdf.drawString(left+12, 752, "BANKING INTENT ATLAS")
+            pdf.drawRightString(left+width, 752, section.upper())
+            pdf.setStrokeColor(hairline)
+            pdf.line(left, 744, left+width, 744)
+            pdf.line(left, 49, left+width, 49)
+            pdf.setFillColor(muted)
+            pdf.setFont("Helvetica", 9)
+            pdf.drawString(left, 31, "James N. Jean IV   /   Banking Intent Atlas")
+            pdf.drawRightString(left+width, 31, f"Page {number} of {len(pages)}")
+
+            measured = [(item, gap, item.wrapOn(pdf, width, 680)) for item, gap in items]
+            room = 670 - sum(size[1] for _, _, size in measured)
+            space = min(1.4, room / sum(gap for _, gap, _ in measured))
+            if space < .67:
+                raise ValueError(f"Page {number} needs more room before rendering.")
+            y = 725
+            for item, gap, (w, h) in measured:
+                y -= h + gap*space
+                item.drawOn(pdf, left+(width-w)/2, y)
+            pdf.showPage()
+        pdf.save()
+    finally:
+        rl_config.useA85 = prior_encoding
+    # Keep adjacent table rows together in Markdown.
+    lines = []
+    for value in narrative:
+        if lines and not (value.startswith("|") and lines[-1].startswith("|")):
+            lines.append("")
+        lines.append(value)
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).replace("\n\n|---", "\n|---")
+    (O / "paper_text.md").write_text(text + "\n", encoding="utf-8")
 
 def web_data():
     conn=sqlite3.connect(ROOT/'data/atlas.sqlite'); texts=dict(conn.execute("SELECT row_id,text FROM queries WHERE split='test'"));conn.close()

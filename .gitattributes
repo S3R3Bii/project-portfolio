@@ -1,0 +1,4 @@
+# Keep the report bytes intact on checkouts that convert LF to CRLF.
+projects/banking-intent-atlas/showcase/Banking_Intent_Atlas.pdf binary
+projects/aircraft-doppler-geolocation/Audio_Location_Public.pdf binary
+projects/aircraft-doppler-geolocation/manuscript/manuscript.pdf binary

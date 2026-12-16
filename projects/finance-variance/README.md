@@ -1,44 +1,62 @@
 # Tracing a $68,092 plan gap back to the ledger
 
-## Decision and value
+<a id="decision-and-value"></a>
 
-A finance leader needs to know where a missed plan deserves attention, and whether the comparison survives corrections and repeated data deliveries. This project connects an annual operating-result gap to its monthly account detail, with inspectable controls beneath the dashboard.
+Start the FY 2025 variance review with Industrial materials. In this synthetic ledger, that single account finished **$55,177 over budget** against an operating shortfall of **$68,092** across the business. Ask the unit for invoice prices, quantities used and posting dates before revising its cost assumptions.
 
-The synthetic FY 2025 operating result was **$1,622,167.93** against a **$1,690,260.00** budget, a **$68,092.07 shortfall**. Industrial materials contributes **$55,176.72 unfavorable**, the largest business-unit/account shortfall. Start the variance review there. Request invoice price, consumption and timing detail before revising the budget. The ledger alone cannot distinguish those causes.
+| FY 2025 operating result | Amount |
+|---|---:|
+| Budget | $1,690,260.00 |
+| Actual | $1,622,167.93 |
+| Unfavorable variance | $68,092.07 |
+| Industrial materials, included in that variance | $55,176.72 unfavorable |
 
-The amounts describe a fictional business. Materials pressure was deliberately encoded in Industrial during the second half. The analysis traces the size of that contribution back to the ledger.
+*Industrial materials is the largest unfavorable unit and account combination. Other accounts can offset the shortfall or add to it.*
 
-## What was executed
+[Dashboard](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/finance-variance-20261007/dashboard/dist/index.html) · [executed notebook](notebooks/finance_variance.ipynb) · [Snowflake results](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/finance-variance-20261007/evidence/snowflake-executive.jpg)
 
-The same dimensional finance SQL ran in **Snowflake 10.36.101** through Snowsight and **DuckDB 1.5.6** locally. All **180 monthly cells** matched on actual, budget, favorable variance, YTD variance, prior-month actual and adverse rank. Snowflake's five recorded controls passed. The local pipeline passed 19 finite checks, including mutation tests and an independent CSV dictionary calculation.
+## Which part of the gap can a controller explain?
 
-The dashboard uses the local snapshot validated against Snowflake. The executed notebook contains six code cells and two figures. See [cloud receipt](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/finance-variance-20261007/evidence/snowflake-run.json), [real screenshot](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/finance-variance-20261007/evidence/snowflake-executive.jpg), [local receipt](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/finance-variance-20261007/evidence/latest-local-run.json) and [notebook](notebooks/finance_variance.ipynb).
+The dashboard lets a reviewer go from the annual result to the monthly account comparison. The example places extra materials costs in the second half of the year. The test is whether the accounting logic recovers its size when the ledger contains repeated deliveries and corrections.
 
-## Modeling decisions
+A higher materials expense could reflect a higher purchase price, more material consumed or an invoice landing in a different month. The journal totals identify where to investigate. They cannot distinguish those explanations.
 
-**Respect the grain.** Actuals have one row per accepted journal line. Budget has one row per month, unit and account. Aggregate the ledger before joining the plan so two journal lines cannot double its budget. Three units, five accounts and twelve months produce 180 comparisons from 360 accepted journal lines.
+<a id="modeling-decisions"></a>
 
-**Keep currency exact.** Store integer cents and convert to dollars only for display. Favorable variance equals (actual minus budget) times +1 for revenue or -1 for expenses. Operating result excludes tax, interest and depreciation.
+## How the budget stays intact when invoices change
 
-**Make retries safe.** A later version replaces the accepted line. Exact or older deliveries leave every fact unchanged. Invalid references and missing amounts are quarantined. The local transaction wrapper also rejects conflicting payloads under an existing revision. This additional check ran only in Python.
+A journal can contain several lines for the same month, unit and account. Joining the budget to each line first would repeat the planned amount. The [variance query](sql/04_variance.sql) sums accepted lines before joining them to the single budget entry. Across three units, five accounts and twelve months, 360 accepted lines become 180 comparable cells.
 
-**Expose missing coverage.** A dimensional spine retains missing actuals or plan as null. The zero-budget cell retains its dollar variance and an undefined percentage. CTEs and joins establish grain. ROW_NUMBER/QUALIFY selects revisions. Cumulative SUM, LAG and DENSE_RANK explain the period sequence.
+A newer revision replaces an older line. An exact repeat or an older delivery leaves the balance unchanged. Invalid references and missing amounts go into quarantine. The Python transaction wrapper also rejects different amounts submitted under the same revision. Only the local workflow tested that extra check.
 
-**Check independently.** CSV dictionaries recompute every monthly amount outside the analytical SQL. Snowflake then compares the six outputs against the locally checked reference. The fixture percentages are scenario choices.
+Amounts stay in integer cents. For revenue, actual above budget is favorable. For expenses, the sign reverses. A missing plan or actual stays missing. With a zero budget the dollar difference remains meaningful while the percentage is undefined. Operating result excludes tax, interest and depreciation.
 
-## Practical limits
+<a id="what-was-executed"></a>
 
-This is a small, single-currency management P&L exercise. Multi-currency translation, intercompany elimination, access administration, orchestration and performance at scale remain untested.
+## Did Snowflake and DuckDB agree?
+
+Every monthly comparison matched across the two engines for actual, budget, favorable variance, year-to-date variance, previous-month actual and adverse rank. An independent calculation from CSV files checked each monthly amount outside the SQL. The dashboard displays the checked local snapshot.
+
+<details>
+<summary>How to trace the SQL and the checks</summary>
+
+The query starts from every possible month, unit and account so absent records remain visible. Common table expressions separate aggregation from comparison. The load selects revisions with `ROW_NUMBER` and `QUALIFY`. A running `SUM`, `LAG` and `DENSE_RANK` supply the time and rank comparisons.
+
+The [Snowflake run record](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/finance-variance-20261007/evidence/snowflake-run.json) records five passing controls in Snowflake 10.36.101 through Snowsight. The [local receipt](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/finance-variance-20261007/evidence/latest-local-run.json) records 19 checks in DuckDB 1.5.6, including deliberately corrupted inputs. The notebook contains six code cells and two figures.
+
+</details>
+
+<a id="practical-limits"></a>
+
+This single-currency exercise leaves currency translation, intercompany eliminations, production permissions, scheduling and performance at scale untested.
 
 ## Run the local analysis
 
-From this project folder, install the dependencies and run the DuckDB pipeline.
+Use a fresh Python environment in this project directory.
 
 ~~~sh
 python -m pip install -r requirements.txt
 python src/pipeline.py
 ~~~
 
-The pipeline generates the synthetic inputs and writes its checks and monthly results to an evidence directory. The [executed notebook](notebooks/finance_variance.ipynb) shows the calculations and figures. The [variance query](sql/04_variance.sql) calculates each account's contribution.
-
-[Dashboard](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/finance-variance-20261007/dashboard/dist/index.html) · [Full public source and evidence archive](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/finance-variance-20261007/source-and-evidence.zip)
+The pipeline builds the example inputs and writes the local checks and monthly results to the evidence directory. The Snowflake run is documented separately in the [public source and evidence archive](https://james-jean-data-science.s3r3bii.chatgpt.site/assets/finance-variance-20261007/source-and-evidence.zip).

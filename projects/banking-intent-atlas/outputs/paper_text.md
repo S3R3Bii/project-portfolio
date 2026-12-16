@@ -1,81 +1,164 @@
-BANKING INTENT ATLAS
+# Banking Intent Atlas | When should support review a request?
 
-Knowing when an NLP routershould defer
+James N. Jean IV   /   Independent study   /   November 13, 2026   /   Substantial ChatGPT Codex assistance
 
-James N. Jean IV | Independent portfolio engineering study | November 13, 2026Substantial ChatGPT Codex assistance; local CPU inference; no paid inference service.
+Test MiniLM as a second opinion for support agents. On 3,080 banking requests, it sent **604 fewer requests** to manual review than a word-based classifier. It also let **42 more wrong labels** through. A wrong queue can mean another transfer for the customer.
 
-Executive summary. A fixed pretrained sentence encoder improved top-1 banking-intent accuracy from 86.8% to 91.7% on 3,080 official BANKING77 test queries. Both classifiers were trained on the same 6,958-row fitting partition. A separate policy split selected the encoder pipeline before test scoring. [1, 2]
+Each model picks the most likely reason for contact. If its confidence meets its own cutoff, it suggests that label. Otherwise, it asks a person to classify the request. Both cutoffs were fixed before testing.
 
-At its frozen 0.66 confidence threshold, the selected pipeline accepted 2,755 queries (89.4%) and referred 325 for human review. It made 96 errors among accepted queries: 3.5%, with a 95% Wilson interval of 2.9%-4.2%. This is offline benchmark evidence, not a deployment guarantee.
+| Official BANKING77 test [1] | TF-IDF | MiniLM |
+|---|---|---|
+| Confidence cutoff | 0.88 | 0.66 |
+| Requests given a label | 2,151 (69.8%) | 2,755 (89.4%) |
+| Sent to a person | 929 (30.2%) | 325 (10.6%) |
+| Wrong among labeled | 54 (2.51%) | 96 (3.48%) |
+| 95% Wilson interval for that error rate | 1.93% to 3.26% | 2.86% to 4.24% |
 
-Figure 1. Test-set coverage/error curves are descriptive. Filled points are policies frozen on a separate split. The 5% line is an illustrative design target; thresholds were not retuned on this curve.
+MiniLM made 96 mistakes among 2,755 suggestions. The 325 referrals are outside that denominator. The study never observed how a human would resolve them.
 
-Recommendation. Use the encoder pipeline as the stronger candidate for a supervised intent-suggestion pilot. Retain human review and a separate domain check: it confidently accepted 2 of 12 synthetic non-banking probes. No banking action should be automated from this study.
+![Figure 1. Each dot marks a cutoff chosen on separate data. The curves show other possible trade-offs on this test. The dashed line marks the study's illustrative error target.](../showcase/risk_coverage.webp)
 
-1. Keep the evidence streams separate
+**Keep agents in control.** MiniLM even accepted a question about photosynthesis. Test a separate screen for requests outside banking before relying on any suggested route.
 
-BANKING77 provides English online-banking queries labeled with 77 intents. Its official training/test split supplies a useful constrained benchmark, but it has no customer identifiers, timestamps or live operational outcomes. This study preserves all official test rows for its primary comparison. [1]
+## Which requests entered the test?
 
-Figure 2. The three lower boxes partition the 9,941 eligible training rows. The official test set is a separate cohort, not the next stage of that training funnel.
+BANKING77 contains English online-banking questions with 77 possible reasons for contact. A row is one labeled request. The data cannot tell us whether two requests came from the same person or how far apart they occurred. [1]
 
-The fingerprint uses NFKC normalization, case-folding and alphanumeric characters. It removes exact-normalized overlap, not semantic paraphrases. A post hoc sensitivity check deduplicated test text and removed conflicting-label groups: 3,075 queries remained, with 91.74% encoder accuracy versus the primary 91.72%. This diagnostic did not change the model or policy.
+![Figure 2. The three lower groups come from the eligible training rows. All official test requests stayed separate. Only their text fingerprints were used to check overlap before scoring.](../showcase/data_flow.webp)
 
-2. Compare two complete, fixed pipelines
+### Remove matching training text before fitting
 
-Figure 3. Full-test top-1 accuracy; error bars are 95% Wilson intervals over query rows. The majority-class reference is selected from the fitting split.
+The text audit excluded 62 of 10,003 training rows. Of these, 29 matched official test text. The filter also dropped groups with conflicting training labels and kept the first copy of other duplicates.
 
-The encoder advantage was 4.97 percentage points; a paired 2,000-resample query bootstrap gave a 95% interval of 3.86-6.07 points. The interval conditions on these two trained pipelines and the fixed test set; it does not include training-seed variation or future customer drift.
+For each fingerprint, the code standardized Unicode text with NFKC, folded letter case and kept only letters and digits. This catches differences such as punctuation. A paraphrase can still look like a new request.
 
-Lexical representation. TF-IDF uses word unigrams/bigrams, sublinear term frequency, min_df=2, up to 30,000 features and L2 normalization. The vocabulary and IDF are learned only from the fitting split. Negation and other stopwords are retained.
+### Keep each decision on a separate set of examples
 
-Semantic representation. The author-published all-MiniLM-L6-v2 ONNX model maps each query to a 384-dimensional vector. Attention-mask mean pooling and L2 normalization follow the model card. No query reached the 256-wordpiece limit. The encoder is frozen; only the downstream classifier is trained. [2]
+The split preserved the mix of labels using seed 1729. Of 9,941 eligible requests, 6,958 trained the classifiers, 1,491 calibrated confidence and 1,492 determined when to refer. No fingerprint crossed partitions or appeared in both training and test.
 
-Both classifiers use L2 logistic regression with C=4, lbfgs and a 1,000-iteration cap; both converged before the cap. These are fixed engineering settings, not tuned optima. Equal C does not imply equal effective regularization across feature spaces.
+### Check whether repeated test questions matter
 
-3. Turn confidence into a review policy
+The official test included 4 repeated rows and one fingerprint with conflicting labels. A later check removed conflicting groups and kept one copy of other texts. MiniLM got 2,821 of 3,075 correct (91.74%), close to 91.72% on the full test. This check did not change the policy.
 
-A single temperature per model minimizes negative log likelihood on the 1,491-row calibration split. The separate 1,492-row policy split considers confidence cutoffs from 0.00 to 0.99. An eligible cutoff must accept at least 200 queries and have a two-sided 95% Wilson upper error bound at or below 5%. Among eligible cutoffs, choose greatest coverage. [3]
+## MiniLM chose the right label more often
 
-Figure 4. Final-test reliability after temperature calibration. Ten equal-width bins; sparse low-confidence bins can fluctuate. ECE is 0.0143 for TF-IDF and 0.0129 for MiniLM, not a universal confidence guarantee.
+With a label required for every request, MiniLM got 2,825 right and TF-IDF got 2,672 right. The gap was **4.97 percentage points**. This comparison includes the requests that either model would later refer.
 
-The encoder offers more coverage at its own qualifying threshold, while the lexical policy has fewer accepted errors. This is a workload/risk tradeoff, not a claim that the encoder dominates every operating point. The policy-split bound is a selection heuristic; the independent test evaluates the frozen choice.
+![Figure 3. First-choice accuracy on all 3,080 requests. The reference always predicts the most common training label. Short lines at the ends of the two classifier bars mark 95% Wilson intervals.](../showcase/model_comparison.webp)
 
-4. Inspect failures, including confident ones
+| Classifier | Correct | Accuracy | Macro F1 | Top three | Log loss |
+|---|---|---|---|---|---|
+| TF-IDF | 2,672 | 86.75% | 0.8677 | 96.27% | 0.4666 |
+| MiniLM | 2,825 | 91.72% | 0.9172 | 97.99% | 0.2910 |
 
-Figure 5. Six most frequent wrong-label pairs for the selected encoder over all 3,080 test queries. Similar banking concepts remain separable labels in this benchmark.
+Macro F1 averages each label's balance of precision and recall, giving every label equal weight. Top three counts requests whose correct label appeared in the first three guesses. Log loss penalizes confident errors. Lower is better.
 
-Errors such as card arrival versus delivery estimate and declined transfer versus declined card payment show why a useful system should expose alternatives instead of treating the top label as ground truth. The explorer retains top-three alternatives and distinguishes accepted mistakes from referred cases.
+Resampling the same request rows for both models 2,000 times gave a paired 95% interval of **3.86 to 6.07 points** for MiniLM's advantage. It describes these fitted models and omits changes from retraining, customer clustering or future shifts in demand.
 
-All 12 non-banking probes were declared before evaluation. The lexical policy accepted none; the encoder accepted the two above. This tiny authored challenge set is not an estimate of real-world out-of-domain error. It demonstrates a concrete failure of relying on maximum class probability as a domain detector.
+### What changed between classifiers?
 
-Practical implication. A proposed pilot needs an explicit supported-intent/domain gate, a human escalation path and monitoring of novel requests. Building and validating such a gate is a next experiment, not a feature claimed by this release.
+**TF-IDF** weights words and pairs of words by their frequency within and across requests. The vocabulary came from the fitting set alone. The model kept negations, used logarithmic term counts and required a term to appear in at least two requests, with a 30,000-feature cap.
 
-5. Engineering that can be inspected
+**MiniLM** encodes the whole sentence into 384 numbers. The pretrained encoder stayed fixed. The ONNX implementation averages token vectors excluding padding and limits text to 256 wordpieces. Both pipelines normalize their vectors to unit length. [2]
 
-The project runs locally in Python. Pinned public-source URLs and SHA-256 hashes identify the dataset, tokenizer and ONNX weights. The source manifest, split manifest, protocol and policy lock preserve the order of decisions. No external model API receives query text.
+## How did 0.66 become the cutoff?
 
-A SQLite database contains one query record per retained source row and one prediction per query/model. Unique indexes and explicit joins make the test grain inspectable. Public prediction CSVs contain IDs, labels, probabilities and text fingerprints; the small browser example set is drawn from the licensed benchmark.
+The rule favored the cutoff that labeled the most requests on a separate set of 1,492 examples while allowing for uncertainty about errors. No official test outcome entered the choice.
 
-The encoder computed 13,021 query vectors in 22.5 seconds in this run, using ONNX Runtime CPU execution with four intra-op threads. This is a single local execution observation, not a controlled speed comparison or service-level guarantee. Package versions are pinned in requirements.txt and recorded in environment.json.
+First, each model used 1,491 different examples to fit one number called a temperature. Dividing its scores by that number changes confidence while preserving the order of the labels. The fit minimized log loss. [3]
 
-James defined the portfolio objective; ChatGPT Codex substantially assisted protocol design, implementation, execution, verification, writing and presentation. This is new independent portfolio work, not prior professional NLP tenure.
+The next step tested cutoffs from 0.00 to 0.99 in steps of 0.01. To qualify, at least 200 requests had to receive a label and the upper end of the two-sided 95% Wilson interval for errors among those labels had to stay at or below 5%.
 
-6. Limits and the next defensible experiment
+| Before test scoring | TF-IDF | MiniLM |
+|---|---|---|
+| Fitted temperature | 0.5139 | 0.6095 |
+| Selected cutoff | 0.88 | 0.66 |
+| Policy requests labeled | 1,010 (67.7%) | 1,338 (89.7%) |
+| Wrong labels on policy set | 36 | 49 |
+| Upper limit of error interval | 4.90% | 4.81% |
 
-What the evidence establishes. Two executed pipelines, a separately selected referral policy, and independently checked outcomes on a fixed 77-intent English benchmark. The selected encoder is a stronger candidate for a supervised pilot under the stated illustrative error target.
+Within a model, the rule picked the greatest qualifying coverage, breaking ties with the higher cutoff. Between models it favored greater coverage, then macro F1. MiniLM won on coverage. The 5% target was illustrative. Selecting from many cutoffs cannot guarantee that rate on new requests.
 
-What remains unverified. New customers, different institutions, multilingual messages, evolving intent definitions, adversarial inputs, semantically repeated customers, privacy-sensitive production text and deployment costs. No temporal or customer-group holdout is possible with the provided fields. Exact-normalized deduplication does not remove all paraphrases. The fixed pretrained encoder may have encountered related material during pretraining; this cannot be ruled out from the model card.
+![Figure 4. Each point compares mean confidence and observed accuracy within one of ten equal-width test bins. Few examples can make a bin unstable. The count-weighted mean absolute gap was 0.0143 for TF-IDF and 0.0129 for MiniLM. These averages can hide individual mistakes.](../showcase/reliability.webp)
 
-Statistical limits. The test contains four repeated normalized-text rows and one conflicting-label group. A deduplicated/unambiguous sensitivity check is reported separately. Row-level intervals condition on the benchmark and may understate uncertainty from latent grouping. The calibration diagnostic and authored OOD probes do not establish universal reliability or safety.
+## A confident label for photosynthesis
 
-Next experiment. Obtain a permitted, genuinely new institution/time-period sample; define intended intents and unknown categories before annotation; compare the frozen baseline with an explicit domain-rejection model. Measure accepted-intent error, unknown-query rejection and human review time prospectively. Set tolerances with the team that bears the error cost. Do not infer cost savings from benchmark coverage alone.
+The classifier must choose from banking labels. Its highest probability can be large even when none of those labels fits. MiniLM accepted these two questions from a set of 12 hand-written challenges.
 
-Sources and reproducibility
+| Non-banking question | Suggested label | Confidence |
+|---|---|---|
+| How do I reset my television remote? | passcode forgotten | 75.0% |
+| Explain photosynthesis to a child. | age limit | 77.0% |
 
-[1] Casanueva, I., Temcinas, T., Gerz, D., Henderson, M., and Vulic, I. (2020). Efficient Intent Detection with Dual Sentence Encoders. NLP4ConvAI. BANKING77 dataset, CC BY 4.0.aclanthology.org/2020.nlp4convai-1.5/github.com/PolyAI-LDN/task-specific-datasets
+Both scores exceeded MiniLM's 0.66 cutoff. TF-IDF referred all 12 questions. The prompts were chosen before evaluation to look for failures. They cannot tell a supervisor how often non-banking requests arrive or how often either system will accept them.
 
-[2] Sentence Transformers. all-MiniLM-L6-v2 model card and ONNX weights, Apache-2.0. Pinned revision and file hashes are retained in source_manifest.json.huggingface.co/sentence-transformers/all-MiniLM-L6-v2
+### An in-scope question can still reach the wrong queue
 
-[3] Guo, C., Pleiss, G., Sun, Y., and Weinberger, K. Q. (2017). On Calibration of Modern Neural Networks. ICML. Temperature-scaling motivation; this implementation fits only one scalar per pipeline.proceedings.mlr.press/v70/guo17a.html
+![Figure 5. Each row runs from the benchmark label to MiniLM's first choice. Counts cover all 3,080 test requests before referral. These six pairs include errors a referral might catch.](../showcase/confusion_pairs.webp)
 
-Primary project evidence: PROTOCOL.md; source_manifest.json; split_manifest.csv; policy_lock.json; predictions.csv; metrics.json; independent_audit.json; queries.sql. Source code and reproducibility instructions are included in the portfolio repository.
+Six questions about declined transfers were classified as declined card payments. Five about card arrival were classified as requests for a delivery estimate. An agent would need to read the request to distinguish these cases.
+
+**Proposed check.** Show the agent the leading alternatives and let the agent override the suggestion. Separately test whether a screen for unsupported requests catches questions like the two above. Neither control has been evaluated here.
+
+## Trace a decision back to the saved rows
+
+Start in projects/banking-intent-atlas in the [portfolio repository](https://github.com/S3R3Bii/project-portfolio/tree/main/projects/banking-intent-atlas). The public files include two predictions per test request. Their row identifiers let a reviewer compare both models on exactly the same questions.
+
+### Check the release without retraining
+
+```sh
+node test_ui.mjs
+python -m http.server 8000 --bind 127.0.0.1 --directory showcase
+```
+
+Node checks counts and interface events. The second command serves the explorer at http://127.0.0.1:8000/. It replays saved decisions and selected licensed examples.
+
+| Evidence in outputs/ | What the record establishes |
+|---|---|
+| split_manifest.csv.gz | Row identity, partition and normalized fingerprint for each retained request. |
+| predictions.csv.gz | 6,160 model and request pairs with labels, confidence and referral flags. No message text. |
+| policy_lock.json and metrics.json | The model and cutoffs were locked before test scoring. The paired comparison uses bootstrap seed 1730. |
+| independent_audit.json | All 35 checks passed, including joins to the test rows, F1 and interval calculations, and source hashes. |
+
+The audit uses separate Python and SQLite checks. At cutoff 0 both models accept all 3,080 test requests. At 1.01 both accept none. The file compressed_evidence.json records hashes of the original CSVs.
+
+### Refit both models in a new directory
+
+Activate Python 3.12 and choose a new output folder. The helper downloads public inputs, fits on CPU, scores, audits and builds reports. The last command classifies text locally. No paid inference service is needed.
+
+```sh
+python -m pip install -r requirements.txt
+python reproduce.py --output ../banking-intent-reproduction
+cd ../banking-intent-reproduction
+python pipeline.py predict --text "My card has not arrived yet"
+```
+
+Both classifiers used L2 logistic regression with C = 4, the lbfgs solver and a 1,000-iteration cap. TF-IDF took 41 iterations and MiniLM took 40. The fixed penalty can act differently across feature sets.
+
+The original run reported 13,021 vectors in 22.5 seconds with four CPU threads and no rows at the token limit. The public files omit that timing log. Treat this as a single reported run. The release review checked the stages separately without a second full run of the wrapper.
+
+## What would justify a routing pilot?
+
+With MiniLM, 325 requests went to review, compared with 929 for TF-IDF. A shorter queue would help only if the extra work from incorrect routes stayed manageable. The benchmark records neither staff time nor rerouting costs.
+
+### Proposed pilot with an agent confirming each route
+
+**Define the boundary first.** Agree which requests belong in each queue and which should be marked unsupported. Record the maximum tolerable error rate and available review capacity before seeing results.
+
+**Collect new evidence.** With permission, sample a later period or a different institution. Have staff label requests independently of the suggestions. Compare the two fixed policies and a separate screen for unsupported requests on those same messages.
+
+**Decide what would change the recommendation.** Track wrong labels among suggestions, unsupported requests that pass the screen and time spent reviewing or rerouting requests. If a reduction in review work comes at an unacceptable cost in wrong routes, retain human classification.
+
+### Where the benchmark stops
+
+No timestamps, customer groups or institution identifiers support a test across time or customers. Exposure to related text during pretraining cannot be excluded. Other languages, changing queues, adversarial messages, live privacy safeguards and deployment costs remain untested. The study supports no automated banking action or claim of realized savings.
+
+### Sources and credits
+
+[1] Casanueva et al. (2020). [Efficient Intent Detection with Dual Sentence Encoders](https://aclanthology.org/2020.nlp4convai-1.5/). [PolyAI BANKING77](https://github.com/PolyAI-LDN/task-specific-datasets), CC BY 4.0. The examples, original labels and derived results use this source. Page 2 documents training exclusions. The authors have not endorsed the study.
+
+[2] Sentence Transformers. [all-MiniLM-L6-v2 model card and ONNX weights](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), Apache 2.0. Model weights are downloaded separately. The source manifest records dataset and model revisions and SHA-256 hashes.
+
+[3] Guo, Pleiss, Sun and Weinberger (2017). [On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html). ICML. The calibration step follows the paper's temperature scaling approach.
+
+James N. Jean IV defined the portfolio objective. ChatGPT Codex substantially assisted protocol design, implementation, execution, verification, writing and presentation. This independent portfolio study makes no claim of professional NLP tenure or a new method. Original work follows the portfolio's copyright terms. Third-party rights remain with their owners.
