@@ -57,6 +57,12 @@ The encoder reached **91.7% top-1 accuracy** on 3,080 test queries. Its frozen p
 
 *Independent, AI-assisted analysis of historical Amazon routes. Racks, weights, access rules and prices are hypothetical. Handling time and picking errors need a physical trial.*
 
+## Agricultural Intelligence
+
+**Should a soybean processor run an extra shift?** Across 83 monthly tests, a random forest made smaller three-month forecast errors than carrying forward the last processing spread. Its production decisions still gave up **$25,585 more contribution per month** in simulation. The uncertainty interval includes zero. I would check local bids and run a simple averaging rule alongside the benchmark before relying on the model.
+
+[Explore the project and 14 figures](https://james-jean-data-science.s3r3bii.chatgpt.site/agricultural-intelligence/) · [Open the planning desk](https://james-jean-data-science.s3r3bii.chatgpt.site/agricultural-intelligence/app/index.html) · [Read the paper](https://james-jean-data-science.s3r3bii.chatgpt.site/agricultural-intelligence/report.pdf) · [Inspect the code and reproduce the results](projects/agricultural-intelligence/)
+
 ## Research directed at demanding data roles
 
 The [50-study research register](research-program/README.md) connects specific business questions to public data and measurable tests. The [skills map](research-program/SKILLS_AND_SEQUENCE.md) emphasizes SQL, data validation, temporal evaluation, model tuning, kinematics and decision communication. All fifty scoped studies have public independent manuscripts, with results, reproducible evidence and limits stated in each repository. Every model-selection claim requires retained optimization and independent metric evidence. The [research manuscripts](research-program/RESEARCH_PAPERS.md) explain the released studies and link their checked source editions.

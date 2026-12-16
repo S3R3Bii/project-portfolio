@@ -1,0 +1,21 @@
+{
+  "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
+  "sha256": "d7a0549513bec7dc4e3d86973f9ff723082cfd045b2c4a3283b6a4088ecc4e14",
+  "downloaded": "2026-12-16T02:31:13.432893+00:00",
+  "modified": "Wed, 02 Dec 2026 20:08:47 GMT",
+  "source": "World Bank, Commodity Price Data (Pink Sheet)",
+  "sheet": "Monthly Prices",
+  "as_of": "2026-12-02",
+  "frequency": "monthly",
+  "currency": "nominal USD",
+  "fields": {
+    "Y": "beans $/mt",
+    "AA": "meal $/mt",
+    "Z": "oil $/mt",
+    "H": "US natural gas $/MMBtu",
+    "B": "crude average $/bbl"
+  },
+  "version": "1.0.0",
+  "lag": 1,
+  "panel_sha256": "4ccc4e1af159968e8f50159a6734160877237a2b9f5ce671d20488528c163be4"
+}

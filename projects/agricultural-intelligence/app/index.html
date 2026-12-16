@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Agricultural Intelligence · Soybean processing</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="data.js" defer></script>
+  <script src="charts.js" defer></script>
+  <script src="planner.js" defer></script>
+</head>
+<body>
+  <a href="#workspace" class="skip">Skip to planning results</a>
+  <aside id="side">
+    <div class="brand">
+      <svg viewBox="0 0 40 44" width="35" height="39" aria-hidden="true" fill="none">
+        <path d="M20 42V20M20 30Q19 14 3 16Q3 30 20 30ZM20 36Q21 21 37 21Q35 37 20 36ZM20 20Q9 10 20 2Q31 12 20 20Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <span>Agricultural <br>Intelligence</span>
+    </div>
+    <p class="side-label">Soybean processing</p>
+    <nav id="nav" aria-label="Planning views"></nav>
+    <div class="side-note">
+      <p>Independent research</p>
+      <span>James N. Jean IV</span>
+      <span>Public prices · Simulated plant</span>
+    </div>
+  </aside>
+  <div id="shell">
+    <header class="app-bar">
+      <div><p class="eyebrow">Financial planning</p><h1 id="heading">Executive overview</h1></div>
+      <div id="controls"></div>
+    </header>
+    <main id="workspace" tabindex="-1">
+      <noscript>Enable JavaScript to use the local planning tools. The research report and workbook also contain the results.</noscript>
+      <p id="startup" role="status">Opening the saved research snapshot…</p>
+    </main>
+    <footer>
+      <p id="coverage"></p>
+      <p>Illustrative planning case. No corporate affiliation, plant records or live prices.</p>
+    </footer>
+  </div>
+  <div id="announcement" role="status" aria-live="polite"></div>
+</body>
+</html>
