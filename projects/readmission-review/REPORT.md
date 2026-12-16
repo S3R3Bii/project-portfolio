@@ -8,7 +8,7 @@
 
 A quality team can review one in ten discharge charts. Is it worth collecting ten extra fields to rank the charts, or would prior hospital use do nearly as well?
 
-**Keep the simple ranking as a benchmark and test the richer model on newer records before changing the workflow.** In a held-out set of 13,733 people, the full logistic model placed 226 charts with an early return in its first 1,373 slots. A ranking by inpatient stays alone placed 212 there. The gain was **14 charts**, or **1.02 percentage points of review yield**. The 95% bootstrap interval ranged from −0.44 to +2.40 points. Either a small loss or a modest gain is consistent with this comparison.
+**Keep the simple ranking as a benchmark and test the richer model on newer records before changing the workflow.** In a held-out set of 13,733 people, the full logistic model selected 226 charts with an early return in 1,373 slots (16.5% yield). Ranking by prior inpatient stays alone found 212 in the same number of slots (15.4% yield). The gain was **14 charts**, or **1.02 percentage points of review yield**. The 95% bootstrap interval ranged from −0.44 to +2.40 points. Either a small loss or a modest gain is consistent with this comparison.
 
 ![At 1,373 reviews, the prior-stay ranking includes 212 early returns, the three-count model 219 and the full model 226.](results/review-yield.png)
 
@@ -95,4 +95,4 @@ Before a prospective evaluation, freeze the SQL and verify when each candidate f
 
 Clore, J., Cios, K., DeShazo, J., & Strack, B. (2014). [Diabetes 130-US Hospitals for Years 1999–2008](https://doi.org/10.24432/C5230J). UCI Machine Learning Repository. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The tables and figures are new aggregate analyses of a filtered, transformed version of the source data. The repository contains no patient rows or individual scores.
 
-The [SQL cohort](cohort.sql), [Python workflow](analyze.py), [independent R metric checks](validate.R), [figures](figures.py) and [aggregate outputs](results/results.json) accompany the report. This independent, AI-assisted portfolio analysis uses historical public data. It has no institutional sponsorship or clinical deployment.
+The [SQL cohort](cohort.sql), [Python workflow](analyze.py), [independent R metric checks](validate.R), [figures](figures.py) and [aggregate outputs](results/results.json) accompany the report. I used AI tools to assist this analysis of historical public data. The study had no institutional sponsor or clinical deployment.

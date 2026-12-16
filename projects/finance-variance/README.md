@@ -1,12 +1,12 @@
 # Tracing a $68,092 plan gap back to the ledger
 
-## Decision and value
+## Where to start the review
 
-A finance leader needs to know where a missed plan deserves attention, and whether the comparison survives corrections and repeated data deliveries. This project connects an annual operating-result gap to its monthly account detail, with inspectable controls beneath the dashboard.
+**Check Industrial materials first.** That account explained **$55,176.72** of the **$68,092.07 shortfall** in a synthetic FY 2025 ledger. The operating result was $1,622,167.93 against a $1,690,260.00 budget.
 
-The synthetic FY 2025 operating result was **$1,622,167.93** against a **$1,690,260.00** budget, a **$68,092.07 shortfall**. Industrial materials contributes **$55,176.72 unfavorable**, the largest business-unit/account shortfall. Start the variance review there. Request invoice price, consumption and timing detail before revising the budget. The ledger alone cannot distinguish those causes.
+Before revising the budget, compare invoice prices, quantities used and posting dates. The ledger identifies where the gap arose, but it cannot tell us which of those factors drove it.
 
-The amounts describe a fictional business. Materials pressure was deliberately encoded in Industrial during the second half. The analysis traces the size of that contribution back to the ledger.
+The scenario deliberately assigns higher materials costs to Industrial during the second half. The test was whether an analyst could trace the annual gap to monthly entries and reproduce the same totals after corrections and repeated deliveries.
 
 ## What was executed
 
